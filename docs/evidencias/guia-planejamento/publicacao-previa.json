@@ -1,0 +1,177 @@
+{
+  "recordedAt": "2026-10-22T01:21:21.480Z",
+  "operation": "guide_planning_preview_and_database_preparation",
+  "sourceCommit": "a00bc88c9e48d2a46eaeec113b1f2afaa4f5811f",
+  "runtimeMatchesVerifiedCommit": "b7b2465",
+  "files": 280,
+  "bytes": 1692953,
+  "artifactSha256": "ea0869b1ba56f4caddf06f705153987b6c985d60b12e9f69b7ddf0ce566d9919",
+  "project": {
+    "teamId": "team_4fdLDCsB0ROvP5ph50aFNvxm",
+    "projectId": "prj_tdmzmC6utVU2fHPz0iVhroMD8NtI",
+    "domain": "project-rucji.vercel.app",
+    "supabaseUrl": "https://qtofwbxujshroaafxowr.supabase.co"
+  },
+  "preview": {
+    "id": "dpl_7ScPMYRyXtNS7HynzGpwX2t62jd3",
+    "url": "andre-calculos-3yefjmybi-projeto-andre1.vercel.app",
+    "readyState": "READY",
+    "target": null,
+    "createdAt": 1792631727326,
+    "regions": [
+      "gru1"
+    ]
+  },
+  "domainProductionBeforePublication": {
+    "alias": "project-rucji.vercel.app",
+    "deploymentId": "dpl_FgKY5iM3XAY7ZBxVyrvPRuC4ovt5",
+    "projectId": "prj_tdmzmC6utVU2fHPz0iVhroMD8NtI"
+  },
+  "migration": {
+    "name": "andre_calculos_0122_launch_plan",
+    "version": "20261022011915",
+    "applied": true,
+    "historyCount": 122,
+    "preflightProfiles": 3,
+    "preflightFictitiousOnly": true,
+    "verification": {
+      "indexes": [
+        "launch_task_changes_owner_idx",
+        "launch_task_changes_pkey",
+        "launch_task_changes_progress_idx"
+      ],
+      "policies": [
+        {
+          "name": "launch_task_progress_read",
+          "qual": "((owner_id = ( SELECT auth.uid() AS uid)) AND ( SELECT is_calculator() AS is_calculator))",
+          "command": "SELECT"
+        }
+      ],
+      "anon_select": false,
+      "history_rls": true,
+      "anon_execute": false,
+      "history_rows": 0,
+      "progress_rls": true,
+      "progress_rows": 0,
+      "authenticated_insert": false,
+      "authenticated_select": true,
+      "authenticated_update": false,
+      "service_role_execute": false,
+      "authenticated_execute": true
+    }
+  },
+  "advisors": {
+    "security": [
+      {
+        "name": "rls_enabled_no_policy",
+        "level": "INFO",
+        "count": 75,
+        "newObjects": [
+          {
+            "detail": "Table \\`private.launch_task_changes\\` has RLS enabled, but no policies exist",
+            "metadata": {
+              "name": "launch_task_changes",
+              "type": "table",
+              "schema": "private"
+            },
+            "observed_at": "2026-10-22T01:19:34.842Z"
+          }
+        ]
+      },
+      {
+        "name": "anon_security_definer_function_executable",
+        "level": "WARN",
+        "count": 3,
+        "newObjects": []
+      },
+      {
+        "name": "authenticated_security_definer_function_executable",
+        "level": "WARN",
+        "count": 68,
+        "newObjects": [
+          {
+            "detail": "Function `public.save_launch_task_progress(target_task text, new_status text, expected_revision integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_launch_task_progress`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+            "metadata": {
+              "name": "save_launch_task_progress",
+              "schema": "public",
+              "language": "plpgsql",
+              "arguments": "target_task text, new_status text, expected_revision integer",
+              "security_definer": true
+            },
+            "observed_at": "2026-10-22T01:19:34.842Z"
+          }
+        ]
+      },
+      {
+        "name": "auth_leaked_password_protection",
+        "level": "WARN",
+        "count": 1,
+        "newObjects": []
+      }
+    ],
+    "performance": [
+      {
+        "name": "unindexed_foreign_keys",
+        "level": "INFO",
+        "count": 10,
+        "newObjects": []
+      },
+      {
+        "name": "unused_index",
+        "level": "INFO",
+        "count": 154,
+        "newObjects": [
+          {
+            "detail": "Index \\`launch_task_changes_progress_idx\\` on table \\`private.launch_task_changes\\` has not been used",
+            "metadata": {
+              "name": "launch_task_changes",
+              "type": "table",
+              "schema": "private"
+            },
+            "observed_at": "2026-10-22T01:19:41.426Z"
+          },
+          {
+            "detail": "Index \\`launch_task_changes_owner_idx\\` on table \\`private.launch_task_changes\\` has not been used",
+            "metadata": {
+              "name": "launch_task_changes",
+              "type": "table",
+              "schema": "private"
+            },
+            "observed_at": "2026-10-22T01:19:41.426Z"
+          }
+        ]
+      }
+    ],
+    "criticalFindings": 0,
+    "assessment": {
+      "privateHistory": "RLS sem leitura é intencional na tabela privada com privilégios revogados.",
+      "saveFunction": "EXECUTE de authenticated necessário ao PostgREST; auth.uid/is_calculator/papel calculator e dono são conferidos, com revisão concorrente. Anon/service_role não executam.",
+      "newIndexes": "As duas FKs têm índices; unused_index é esperado antes do uso e não justifica removê-los.",
+      "otherWarnings": "Funções públicas existentes, proteção de senha vazada desativada e dez FKs sem índice de outras tabelas permanecem fora da alteração."
+    }
+  },
+  "github": {
+    "mainRemote": "9a25f31e06a876e806c1dcf353c31c8b6ccd4cdd",
+    "rulesetId": 24880297,
+    "enforcement": "active",
+    "requiredChecks": [
+      "qualidade",
+      "e2e"
+    ],
+    "strict": true,
+    "bypassActors": 0,
+    "mainChanged": false,
+    "protectionsChanged": false
+  },
+  "publication": {
+    "requested": true,
+    "completed": false,
+    "nonMainException": "pending explicit decision for this candidate",
+    "productionDomainChanged": false
+  },
+  "noProductionEnvironmentChanges": true,
+  "noRealProvidersEnabled": true,
+  "noRealDataSeeded": true,
+  "accessMeaning": "Somente perfil calculator/visão André; botão público de demonstração continua selecionável. Usar apenas dados fictícios.",
+  "nextAction": "Aguardar decisão de exceção pontual ou caminho normal main/CI; publicar candidata exata e verificar páginas hospedadas, persistência e negação ao advogado."
+}
