@@ -11,6 +11,8 @@ import {
   ArrowUpRight,
   ClipboardList,
   History,
+  Route,
+  Columns3,
 } from "lucide-react";
 import { Brand } from "./brand";
 import { logout } from "@/modules/auth/actions";
@@ -31,6 +33,18 @@ const panelLinks = [
     calculatorOnly: true,
   },
   { href: "/painel/configuracoes", label: "Configurações", icon: Settings },
+  {
+    href: "/painel/como-funciona",
+    label: "Como funciona",
+    icon: Route,
+    calculatorOnly: true,
+  },
+  {
+    href: "/painel/planejamento",
+    label: "Planejamento",
+    icon: Columns3,
+    calculatorOnly: true,
+  },
 ];
 export function WorkspaceShell({
   children,

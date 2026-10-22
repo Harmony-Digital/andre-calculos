@@ -323,6 +323,8 @@ Requisitos com marco próprio (M4, M5) indicam a fase operacional.
   - ajustar prazo ou valor, com motivo.
 - **RF-83 (P1)** Indicadores: cadastros, orçamentos, conversão, receita, prazo médio, entregas no prazo e origem dos acessos.
 - **RF-84 (P1)** Ficha do cliente com histórico, processos e avaliações.
+- **RF-85 (P1)** Página **Como funciona**, exclusiva do perfil do André (`calculator`), conforme solicitação do Fábio em 21/10/2026. Apresenta um fluxograma das duas áreas — advogado e André — com cada bloco vinculado à explicação completa da etapa no treinamento abaixo. O guia orienta onde agir, o que conferir e qual resultado esperar, diferencia demonstração e operação real e explica que o cálculo é feito no PJe-Calc externo, com revisão e assinatura do André antes da entrega.
+- **RF-86 (P1)** Página **Planejamento**, exclusiva do perfil do André (`calculator`), conforme solicitação do Fábio em 21/10/2026. Organiza o lançamento em 30 tarefas iniciais e seis grupos, com visualização em quadro ou lista e situações **A fazer**, **Fazendo** e **Feito**. Cada cartão traz orientações, participação e preparos anteriores. O André move os cartões por arraste ou seleção da situação; as alterações são persistidas por usuário, auditadas e protegidas contra sobrescrita de uma alteração concorrente. Marcar uma tarefa como feita não publica materiais nem ativa integrações, pagamentos ou envios. Instruções de uso das duas páginas em [Guia e planejamento](docs/guia-planejamento.md).
 
 ### 7.10 Fase operacional com IA (M4 e M5)
 

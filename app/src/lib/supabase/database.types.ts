@@ -34,6 +34,41 @@ export type Database = {
   };
   public: {
     Tables: {
+      launch_task_progress: {
+        Row: {
+          id: string;
+          owner_id: string;
+          task_key: string;
+          status: string;
+          revision: number;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          task_key: string;
+          status: string;
+          revision: number;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          owner_id?: string;
+          task_key?: string;
+          status?: string;
+          revision?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "launch_task_progress_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -1362,6 +1397,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      save_launch_task_progress: {
+        Args: {
+          target_task: string;
+          new_status: string;
+          expected_revision: number;
+        };
+        Returns: { task_key: string; status: string; revision: number }[];
+      };
       mutate_pdf_version: {
         Args: { target_process: string; request_id: string; payload: Json };
         Returns: Json;
