@@ -8,6 +8,8 @@ Para retomar em uma nova sessão, comece por [plan.md — Onde estamos](plan.md#
 
 Requer Node.js 22 ou superior. Na pasta `app`, execute `npm ci`. Execute `npm run check` para formatação, lint, tipos, testes e build. Copie `scripts/contas-esperadas.example` para `scripts/contas-esperadas.env` e confira os identificadores antes de usar o preflight.
 
+Se o ambiente local bloquear a criação de portas pelo compilador, use `ANDRE_LOCAL_BUILD=1 npm run build` na pasta `app`, com Node.js 22. Essa opção usa o runtime de worker threads documentado pelo Next.js 16.4 para os loaders. Ela só atua quando `VERCEL` está ausente; a hospedagem mantém o runtime padrão. O processamento do Tailwind fica restrito a `globals.css`, enquanto CSS Modules e folhas de dependências usam o processamento nativo do Next.js.
+
 O desenvolvimento usa somente dados fictícios. Não use `supabase link`, `db push` ou as contas de nuvem já autenticadas na CLI de outros clientes.
 
 ### Supabase local

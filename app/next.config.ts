@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  ...(process.env.ANDRE_LOCAL_BUILD === "1" && !process.env.VERCEL
+    ? {
+        experimental: {
+          turbopackPluginRuntimeStrategy: "workerThreads" as const,
+        },
+      }
+    : {}),
   serverExternalPackages: ["@react-pdf/renderer"],
   outputFileTracingIncludes: {
     "/api/processes/*/decisions/pdf": ["./public/pdf-fonts/*.woff"],
@@ -17,8 +24,7 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     rules: {
-      "*.css": {
-        condition: { not: { path: /\.module\.css$/ } },
+      "globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
