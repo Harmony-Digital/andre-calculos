@@ -1,0 +1,156 @@
+{
+  "recorded_at": "2026-10-22T00:26:53.552820+00:00",
+  "scope": "Como funciona e Planejamento — somente implementação e verificação locais com dados fictícios",
+  "branch": "feat/guia-planejamento-andre",
+  "base": "7f2eaab",
+  "routes": [
+    "/painel/como-funciona",
+    "/painel/planejamento"
+  ],
+  "role": "calculator",
+  "denied_roles": [
+    "client",
+    "admin",
+    "anonymous"
+  ],
+  "catalog": {
+    "tasks": 30,
+    "groups": 6,
+    "statuses": [
+      "todo",
+      "doing",
+      "done"
+    ],
+    "initial_done": [
+      "product-demo"
+    ]
+  },
+  "database": {
+    "target": "Supabase local andre-calculos / 127.0.0.1:54321",
+    "migration": "20261021012200_andre_calculos_0122_launch_plan.sql",
+    "applied_local": true,
+    "journal_max_version": "20261021012200",
+    "cloud_applied": false,
+    "rls_enabled": [
+      "public.launch_task_progress",
+      "private.launch_task_changes"
+    ],
+    "policy": "launch_task_progress_read",
+    "indexes": [
+      "launch_task_changes_progress_idx",
+      "launch_task_changes_owner_idx"
+    ],
+    "advisors_cloud_run": false,
+    "cloud_mcp_available": false
+  },
+  "checks": {
+    "format": "passed",
+    "eslint": "passed",
+    "typecheck": "passed",
+    "unit": {
+      "passed": 1595,
+      "files": 87,
+      "new_parser_tests": 13,
+      "command": "npm run test:coverage"
+    },
+    "scripts": {
+      "passed": 43,
+      "command": "npm run test:scripts"
+    },
+    "rls": {
+      "passed": 6,
+      "command": "bash scripts/dev-env.sh npm run test:rls -- tests/integration/launch-plan.test.ts",
+      "covers": [
+        "persistence after a new login",
+        "owner isolation",
+        "denial of client/admin/anonymous/service_role writes",
+        "direct CRUD denial",
+        "atomic history and audit",
+        "idempotency",
+        "stale revisions",
+        "concurrent updates"
+      ]
+    },
+    "browser_roles": {
+      "passed": 2,
+      "viewports": [
+        1440,
+        375
+      ],
+      "command": "bash scripts/dev-env.sh npm run test:e2e -- tests/e2e/andre-guide-plan.spec.ts --workers=1 --max-failures=1",
+      "note": "Passagem de quatro casos antes da correção visual aprovou negação de advogado/admin/anônimo nas duas larguras. Correção posterior só nos estilos/configuração, sem mudança de autorização."
+    },
+    "browser_final": {
+      "passed": 2,
+      "viewports": [
+        1440,
+        375
+      ],
+      "command": "bash scripts/dev-env.sh npm run test:e2e -- tests/e2e/andre-guide-plan.spec.ts --grep 'André navega' --workers=1 --max-failures=1 --output=test-results/guia-planejamento-final",
+      "covers": [
+        "12 unique flow links and corresponding training anchors",
+        "effective CSS module styles",
+        "native desktop drag of the exact card",
+        "accessible status selection",
+        "persistence after reload",
+        "group filters",
+        "board and list",
+        "axe zero violations in main",
+        "no horizontal overflow"
+      ]
+    },
+    "production_build": {
+      "passed": false,
+      "command": "npm run build",
+      "attempts": 2,
+      "second_attempt": "final CSS configuration, escalated execution",
+      "error": "Turbopack: react-pdf/dist/Page/TextLayer.css.css -> creating new process -> binding to a port -> Operation not permitted (os error 1)",
+      "note": "Falha local de ambiente já conhecida; não tratar como check verde nem como build hospedado. Nenhuma publicação executada."
+    }
+  },
+  "resolved_during_verification": [
+    "Tipo da coleção de casos inválidos corrigido em forms.test.ts; typecheck aprovado.",
+    "A regra global Tailwind renomeava CSS modules como CSS comum: excluídos .module.css da regra, mantendo o processamento nativo. Verificação final exige CSS efetivo.",
+    "Seta móvel rotacionava a caixa inteira e interceptava o toque no bloco; agora só o SVG gira e a decoração não recebe eventos de ponteiro.",
+    "O helper dragTo selecionou outro cartão durante a rolagem na primeira passagem. A verificação final usa gesto real pela alça e exige o nome e o estado exatos do cartão. Dados incidentais permanecem somente no banco local fictício."
+  ],
+  "visual_review": "Fluxograma/treinamento e quadro/lista revisados por capturas desktop e mobile. O link de pular conteúdo pode aparecer focado nas capturas após o axe; não é um elemento novo dessas páginas.",
+  "screenshots": [
+    {
+      "path": "como-funciona-1440.png",
+      "sha256": "11765465b8577f3419f5f00063190ad9d73a1cff8c0c4f0cfcdabc7ceb3b88cb",
+      "bytes": 1371835
+    },
+    {
+      "path": "como-funciona-375.png",
+      "sha256": "9cbb03ef16f36653047a846e695dc6b66c6eebaaa11060f05585c92cdb8af8c4",
+      "bytes": 4459120
+    },
+    {
+      "path": "planejamento-1440.png",
+      "sha256": "18d370f39bed8bc3af93f009adff4eeae38965e11d16af03b9867c2c37c20c6c",
+      "bytes": 163359
+    },
+    {
+      "path": "planejamento-375.png",
+      "sha256": "7b82930fb61668f789b63adf0706dadb4cbe8aba0072697f79b227d0c5215684",
+      "bytes": 430129
+    },
+    {
+      "path": "quadro-1440.png",
+      "sha256": "588e50bce7bc574d74b9aed50ff738ce599adec6c7595d4991bd173e06bdecac",
+      "bytes": 160758
+    },
+    {
+      "path": "quadro-375.png",
+      "sha256": "f2e174e921b30da4c1762978e96609d713e9a60eb17ef575f8819bd8c872244b",
+      "bytes": 419351
+    }
+  ],
+  "limitations": [
+    "MCP andre-calculos-supabase ausente nesta sessão; migration/advisors online pendentes.",
+    "Novas páginas ainda não publicadas.",
+    "Build de produção local sem aprovação por EPERM; main/proteções e publicação anterior não alteradas.",
+    "Na demonstração hospedada, qualquer visitante que escolhe a persona André acessa o perfil fictício; a separação por papel não garante exclusividade pessoal. Usar somente informações fictícias."
+  ]
+}

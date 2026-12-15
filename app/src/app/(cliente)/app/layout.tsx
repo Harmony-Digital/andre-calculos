@@ -1,3 +1,4 @@
+import "@/modules/review/portal.css";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { requireRole } from "@/modules/auth/session";
 export const dynamic = "force-dynamic";

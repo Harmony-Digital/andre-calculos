@@ -2,9 +2,13 @@
 
 Portal para advogados contratarem e acompanharem cálculos judiciais realizados e revisados pelo André. Requisitos em `PRD.md`, instruções em `AGENTS.md` e andamento exclusivamente em `plan.md`.
 
+Para retomar em uma nova sessão, consulte [as contas corretas e como validar o acesso](AGENTS.md#7-contas-acessos-e-preflight) e [plan.md — Onde estamos](plan.md#onde-estamos). O GitHub usa `fabioalmeidadigital` em [Harmony-Digital/andre-calculos](https://github.com/Harmony-Digital/andre-calculos). Os acessos ao [Supabase](https://supabase.com/dashboard/project/qtofwbxujshroaafxowr) e à [Vercel](https://vercel.com/projeto-andre1/andre-calculos) usam a conta dedicada do cliente e os servidores `andre-calculos-supabase` e `andre-calculos-vercel`.
+
 ## Desenvolvimento
 
-Requer Node.js 22 ou superior. Na pasta `app`, execute `npm ci`. Execute `npm run check` para formatação, lint, tipos, testes e build. Copie `scripts/contas-esperadas.example` para `scripts/contas-esperadas.env` e confira os identificadores antes de usar o preflight.
+Requer Node.js 22 ou superior. Na pasta `app`, execute `npm ci`. Execute `npm run check` para formatação, lint, tipos, testes e build. Se o arquivo de contas local ainda não existir, use `cp -n scripts/contas-esperadas.example scripts/contas-esperadas.env` na raiz. Execute `bash scripts/preflight.sh` e faça as consultas aos dois MCPs indicadas no guia.
+
+Se o ambiente local bloquear a criação de portas pelo compilador, use `ANDRE_LOCAL_BUILD=1 npm run build` na pasta `app`, com Node.js 22. Essa opção usa o runtime de worker threads documentado pelo Next.js 16.4 para os loaders. Ela só atua quando `VERCEL` está ausente; a hospedagem mantém o runtime padrão. O processamento do Tailwind fica restrito a `globals.css`, enquanto CSS Modules e folhas de dependências usam o processamento nativo do Next.js.
 
 O desenvolvimento usa somente dados fictícios. Não use `supabase link`, `db push` ou as contas de nuvem já autenticadas na CLI de outros clientes.
 
@@ -44,6 +48,20 @@ O calculista registra clientes que pagam no final em `/painel/clientes`, com mot
 
 O fluxo do checklist prepara proposta numerada, snapshot imutável e PDF privado com CRC. A emissão comercial exige calendário, disponibilidade, período e dados reais confirmados. O ensaio fictício tem opt-in exclusivo do servidor local, indicação em tela/PDF e contratação bloqueada. Recuperação, regras e comandos em `docs/propostas.md`.
 
+O calculista pode criar uma nova versão com valores ajustados e motivo obrigatório; o advogado consulta a vigente e o histórico preservado. Regras e operação em [docs/ajustes-orcamento.md](docs/ajustes-orcamento.md).
+
+### Versões do PDF
+
+Na aba Índice, o calculista abre **Conferir versões e páginas lidas** para vincular PDFs e confirmar correspondências antes de reaproveitar referências. Fluxo, correções, proveniência e permissões em [docs/versoes-pdf.md](docs/versoes-pdf.md).
+
+### Acessos a arquivos
+
+O calculista consulta autorizações de visualização/download em `/painel/acessos`, com filtros de arquivo, autor, período e ação. Semântica do registro, paginação e permissões em [docs/acessos-arquivos.md](docs/acessos-arquivos.md).
+
+### Contratos
+
+O aceite registra uma intenção de geração e congela os dados do contrato. O processador confere os bytes arquivados antes de disponibilizar o PDF privado na proposta e na pasta do processo. Recuperação, permissões, restrição do produtor ao ambiente local ou ao destino fictício de validação explicitamente autorizado e comandos de verificação em [docs/contratos.md](docs/contratos.md).
+
 ### Lembretes de prazo
 
 A seleção local usa dias úteis para avisos de um/dois dias e gera um aviso de atraso por prazo interno. Janela de 07h até antes de 21h independente dos horários pontuais, recibos privados e cancelamento de pendentes evitam duplicação e avisos obsoletos. O endpoint exige Bearer; calendário provisório bloqueia execução em nuvem. Regras e ativação em `docs/lembretes-de-prazo.md`.
@@ -60,3 +78,7 @@ A seleção local usa dias úteis para avisos de um/dois dias e gera um aviso de
 - `supabase/`: migrations, configuração local e seed fictício.
 
 Antes de qualquer escrita externa, confira a identidade pelo preflight. Segredos são fornecidos pelo cofre do projeto; jamais são registrados no código, Git ou saída dos comandos.
+
+## Primeira validação hospedada
+
+Operação, destinos, variáveis, contas/cenários reservados e conferência após publicação em [docs/validacao/operacao.md](docs/validacao/operacao.md). A existência do manifesto não comprova que o banco foi semeado ou que a versão foi publicada; consulte `plan.md`.

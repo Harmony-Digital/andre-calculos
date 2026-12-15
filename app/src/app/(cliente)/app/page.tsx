@@ -1,3 +1,6 @@
+import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
+import { LawyerDashboard } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { Plus, Clock3, FolderOpen, FileCheck2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -9,7 +12,14 @@ const stats = [
   { label: "Aguardando você", icon: Clock3 },
   { label: "Entregues", icon: FileCheck2 },
 ];
-export default async function Processes() {
+export default async function Processes({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <LawyerDashboard batch={(await searchParams).lote} />;
+
   const [processes, drafts] = await Promise.all([
     listProcesses(),
     listDrafts(),
@@ -22,7 +32,12 @@ export default async function Processes() {
           <h1>Seus processos, em um só lugar.</h1>
           <p>Acompanhe pedidos, documentos e entregas sem perder o contexto.</p>
         </div>
-        <Link href="/app/novo-pedido" className="button">
+        <Link
+          href={
+            reviewMode() ? "/app/novo-pedido?anterior=1" : "/app/novo-pedido"
+          }
+          className="button"
+        >
           <Plus size={18} aria-hidden="true" />
           Novo pedido
         </Link>
@@ -101,7 +116,9 @@ export default async function Processes() {
           <EmptyState
             title="Tudo começa com o primeiro pedido."
             description="Conte sobre o processo para receber uma proposta com os serviços e o prazo de entrega."
-            href="/app/novo-pedido"
+            href={
+              reviewMode() ? "/app/novo-pedido?anterior=1" : "/app/novo-pedido"
+            }
             label="Solicitar orçamento"
           />
         )}

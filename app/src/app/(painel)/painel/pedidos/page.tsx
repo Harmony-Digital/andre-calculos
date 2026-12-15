@@ -1,3 +1,6 @@
+import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
+import { OrdersList } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
 import { getPanelOrders } from "@/modules/dashboard/lists";
@@ -9,8 +12,15 @@ import { queueMoney } from "@/modules/queue/queue";
 export default async function Orders({
   searchParams,
 }: {
-  searchParams: Promise<{ selecao?: string; depois?: string }>;
+  searchParams: Promise<{
+    anterior?: string;
+    selecao?: string;
+    depois?: string;
+  }>;
 }) {
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <OrdersList />;
+
   await requireRole(["calculator"]);
   const search = await searchParams,
     data = await getPanelOrders(search.selecao, search.depois),

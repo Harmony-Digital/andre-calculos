@@ -1,0 +1,295 @@
+{
+  "recordedAt": "2026-10-22T02:33:02.813Z",
+  "operation": "guide_planning_authorized_fictitious_production_publication",
+  "sourceCommit": "a00bc88c9e48d2a46eaeec113b1f2afaa4f5811f",
+  "runtimeMatchesVerifiedCommit": "b7b2465",
+  "files": 280,
+  "bytes": 1692953,
+  "artifactSha256": "ea0869b1ba56f4caddf06f705153987b6c985d60b12e9f69b7ddf0ce566d9919",
+  "authorization": {
+    "userReply": "Autorizar a exceção somente para esta candidata",
+    "scope": "Somente esta candidata fictícia, projeto andre-calculos e domínio atual, após migration0122; main e proteções intactas; pendência PDF/CI registrada."
+  },
+  "project": {
+    "teamId": "team_4fdLDCsB0ROvP5ph50aFNvxm",
+    "projectId": "prj_tdmzmC6utVU2fHPz0iVhroMD8NtI",
+    "domain": "project-rucji.vercel.app",
+    "supabaseUrl": "https://qtofwbxujshroaafxowr.supabase.co"
+  },
+  "deployment": {
+    "id": "dpl_CTbb96oCeT8dJryzUQmaeP6mGwrz",
+    "url": "andre-calculos-b17aldjhy-projeto-andre1.vercel.app",
+    "readyState": "READY",
+    "target": "production",
+    "regions": [
+      "gru1"
+    ]
+  },
+  "alias": {
+    "alias": "project-rucji.vercel.app",
+    "deploymentId": "dpl_CTbb96oCeT8dJryzUQmaeP6mGwrz",
+    "projectId": "prj_tdmzmC6utVU2fHPz0iVhroMD8NtI"
+  },
+  "health": {
+    "status": "ok",
+    "version": "0.1.0",
+    "sha": "",
+    "region": "gru1",
+    "note": "Deploy por arquivos não forneceu SHA Git no health; fonte associada ao conteúdo/hash enviados pelo MCP dedicado."
+  },
+  "migration": {
+    "name": "andre_calculos_0122_launch_plan",
+    "version": "20261022011915",
+    "historyCount": 122,
+    "alreadyApplied": true,
+    "reapplied": false,
+    "advisorsEvidence": "publicacao-previa.json",
+    "criticalFindings": 0
+  },
+  "hostedJourney": {
+    "browser": "Codex in-app browser",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "anonymous": {
+      "guideRedirect": "/entrar",
+      "planningRedirect": "/entrar"
+    },
+    "lawyer": {
+      "profile": "Advogada de demonstração",
+      "newLinksAbsent": true,
+      "guideRedirect": "/acesso-negado",
+      "planningRedirect": "/acesso-negado"
+    },
+    "calculator": {
+      "profile": "André Modelo — validação",
+      "newMenuLinksPresent": true,
+      "flowNodes": 12,
+      "nativeAnchor": "#andre-calculo",
+      "trainingTargetFocused": true,
+      "planningCards": 30,
+      "groups": 6,
+      "briefingInstructionsOpened": true,
+      "listViewVerified": true,
+      "brandFilterCards": 4,
+      "moved": "todo -> doing",
+      "successMessage": "Responder ao briefing da marca: movida para Fazendo.",
+      "persistedAfterReload": true,
+      "restored": "doing -> todo",
+      "restoredAfterReload": true,
+      "initialCompletedTasks": [
+        "product-demo"
+      ],
+      "disabledSelects": 0,
+      "horizontalOverflow": false
+    },
+    "notes": [
+      "A primeira tentativa de abrir o briefing por role button não encontrou o summary nativo; clique no elemento AX abriu as orientações. Sem mudança de produto, repetição de suíte ou novo deploy.",
+      "375/1440px, arraste e outros papéis foram verificados localmente em build-local.json/verificacao.json; esta passagem hospedada usou a janela1280px e o seletor nativo."
+    ]
+  },
+  "databaseReadback": {
+    "progress": [
+      {
+        "owner_id": "6d07e560-0010-4000-8000-000000000002",
+        "task_key": "brand-briefing",
+        "status": "todo",
+        "revision": 2
+      }
+    ],
+    "history": [
+      {
+        "task_key": "brand-briefing",
+        "before_status": "todo",
+        "after_status": "doing",
+        "revision": 1
+      },
+      {
+        "task_key": "brand-briefing",
+        "before_status": "doing",
+        "after_status": "todo",
+        "revision": 2
+      }
+    ],
+    "audits": 2,
+    "profile_count": 3,
+    "reserved_fictitious_profiles": 3
+  },
+  "github": {
+    "mainRemote": "9a25f31e06a876e806c1dcf353c31c8b6ccd4cdd",
+    "rulesetId": 24880297,
+    "enforcement": "active",
+    "requiredChecks": [
+      "qualidade",
+      "e2e"
+    ],
+    "strict": true,
+    "bypassActors": 0,
+    "mainChanged": false,
+    "protectionsChanged": false
+  },
+  "constraints": {
+    "fictitiousDataOnly": true,
+    "calculatorRoleOnly": true,
+    "publicDemoPersonaSelectable": true,
+    "environmentChanged": false,
+    "secretsReadOrWritten": false,
+    "realProvidersEnabled": false,
+    "newDomains": false,
+    "oldPdfCiIssueOpen": true,
+    "newFeatureScope": false
+  },
+  "buildEvents": [
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/clientes"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/como-funciona"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/configuracoes"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/fila"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/orcamentos/[id]"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/pedidos"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/planejamento"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/processos/[id]"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/processos/[id]/fatura"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /painel/processos/[id]/versoes"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /privacidade"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /recuperar-senha"
+    },
+    {
+      "type": "stdout",
+      "text": "├ ƒ /simular"
+    },
+    {
+      "type": "stdout",
+      "text": "└ ƒ /termos"
+    },
+    {
+      "type": "stdout",
+      "text": "ƒ Proxy (Middleware)"
+    },
+    {
+      "type": "stdout",
+      "text": "○  (Static)   prerendered as static content"
+    },
+    {
+      "type": "stdout",
+      "text": "ƒ  (Dynamic)  server-rendered on demand"
+    },
+    {
+      "type": "stderr",
+      "text": "Build Completed in .vercel/build-output [50s]"
+    },
+    {
+      "type": "stdout",
+      "text": "Deploying outputs..."
+    },
+    {
+      "type": "stdout",
+      "text": "Deployment completed"
+    },
+    {
+      "type": "stdout",
+      "text": "Creating build cache..."
+    },
+    {
+      "type": "stdout",
+      "text": "Created build cache: 15s"
+    },
+    {
+      "type": "stdout",
+      "text": "Uploading build cache [328.35 MB]"
+    },
+    {
+      "type": "stdout",
+      "text": "Build cache uploaded: 4.169s"
+    }
+  ],
+  "completed": true,
+  "historicalEvidenceNote": "publicacao-previa.json e manifesto preparado são retratos anteriores. As marcações de exceção pendente e migration pendente foram superadas pela autorização expressa e aplicação/read-back aqui registrados.",
+  "screenshots": [
+    {
+      "path": "hospedada/guia-anonimo.png",
+      "sha256": "7a466db640f13b2069f34b0fe3f93af449fce15e632623425e1d44a075efc91a",
+      "bytes": 68625
+    },
+    {
+      "path": "hospedada/advogado-menu.png",
+      "sha256": "695198e4a577dced36222375eae640832d4bd80dd768578d14c98dce5a7ac6ec",
+      "bytes": 56904
+    },
+    {
+      "path": "hospedada/guia-advogado-negado.png",
+      "sha256": "cda6c2f323ff27eb0176c5c8462186a775e8a428804313ecb34ce2f047ea062e",
+      "bytes": 46354
+    },
+    {
+      "path": "hospedada/planejamento-advogado-negado.png",
+      "sha256": "cda6c2f323ff27eb0176c5c8462186a775e8a428804313ecb34ce2f047ea062e",
+      "bytes": 46354
+    },
+    {
+      "path": "hospedada/como-funciona.png",
+      "sha256": "433d7501583db2e32f315cad858e82260852bec47f407a78aa7033f27151e540",
+      "bytes": 77462
+    },
+    {
+      "path": "hospedada/ancora-treinamento.png",
+      "sha256": "aeb87017ab175e4b145964e3d76919de7409f58521c3edcd314bc02cd6eb5da9",
+      "bytes": 78301
+    },
+    {
+      "path": "hospedada/planejamento-salvo.png",
+      "sha256": "c3be8f7b4a910aab747a2ace97f7d909e8c3541c7640ae05bf606ff5eac794cb",
+      "bytes": 70249
+    },
+    {
+      "path": "hospedada/planejamento-persistente.png",
+      "sha256": "74e312c2a300c7f285877c6f86cdc09a8e5e3a89842644c6bdce46a487103c93",
+      "bytes": 67240
+    },
+    {
+      "path": "hospedada/planejamento-lista.png",
+      "sha256": "42f1ee5e6eefe3a243489fbd6ae3ac8a533b5d649af7b46137847e3940303806",
+      "bytes": 65824
+    },
+    {
+      "path": "hospedada/planejamento-final.png",
+      "sha256": "ecde495c979fed8e7e15a38b40d0d0b4fb0cafe7b187c4e76ec42edb582c8d30",
+      "bytes": 73106
+    }
+  ]
+}

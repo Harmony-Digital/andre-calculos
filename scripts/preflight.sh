@@ -7,41 +7,75 @@
 # Não imprime nenhum segredo e sempre termina com sucesso (só informa).
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=/dev/null
-source "$DIR/scripts/contas-esperadas.env"
-
 linhas=()
 alertas=0
 ok()   { linhas+=("- OK: $1"); }
 erro() { linhas+=("- PROBLEMA: $1"); alertas=$((alertas + 1)); }
 info() { linhas+=("- $1"); }
 
+# Em uma cópia nova, o modelo identifica os destinos públicos. Não trocar
+# silenciosamente o projeto, o cofre ou a conta por valores locais divergentes.
+modelo="$DIR/scripts/contas-esperadas.example"
+local_config="$DIR/scripts/contas-esperadas.env"
+if ! source "$modelo"; then
+  printf '%s\n' '{"systemMessage":"PROBLEMA: modelo de contas indisponível. Interrompa as escritas externas."}'
+  exit 0
+fi
+if [ -f "$local_config" ]; then
+  # Tratar a cópia local como dados. Nunca executar, exibir ou exportar seus campos.
+  if ! python3 - "$modelo" "$local_config" <<'PYTHON'
+import re, sys
+def identifiers(path):
+    data = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            m = re.fullmatch(r'([A-Z][A-Z0-9_]*)="([^"]*)"\s*(?:#.*)?', line.strip())
+            if not m or m[1] in data:
+                sys.exit(1)
+            data[m[1]] = m[2]
+    return data
+expected, local = map(identifiers, sys.argv[1:])
+sys.exit(any(value and local.get(key) != value for key, value in expected.items()))
+PYTHON
+  then
+    erro "Contas locais divergentes ou incompletas. Confira scripts/contas-esperadas.env com o modelo e AGENTS.md §7"
+  fi
+else
+  info "Usando os destinos do modelo versionado. Prepare scripts/contas-esperadas.env conforme AGENTS.md §7"
+fi
+
 # GitHub: a conta ativa do gh pode ser outra; este projeto usa sempre a do Fábio
 if TOKEN_GH="$(gh auth token --user "$GITHUB_USUARIO" 2>/dev/null)"; then
   LOGIN="$(GH_TOKEN="$TOKEN_GH" gh api user --jq .login 2>/dev/null)"
-  unset TOKEN_GH
   if [ "$LOGIN" = "$GITHUB_USUARIO" ]; then
-    ok "GitHub: conta $GITHUB_USUARIO disponível. Use sempre GH_TOKEN=\"\$(gh auth token --user $GITHUB_USUARIO)\"; a conta ativa do gh é outra"
+    ok "GitHub: conta $GITHUB_USUARIO disponível. Use sempre GH_TOKEN=\"\$(gh auth token --user $GITHUB_USUARIO)\""
+    REPO="$(GH_TOKEN="$TOKEN_GH" gh api "repos/$GITHUB_REPO" --jq '[.full_name, (.id | tostring)] | join(" ")' 2>/dev/null)"
+    if [ "$REPO" = "$GITHUB_REPO $GITHUB_REPO_ID" ]; then
+      ok "GitHub: repositório $GITHUB_REPO, ID $GITHUB_REPO_ID"
+    else
+      erro "GitHub: não foi possível confirmar $GITHUB_REPO, ID $GITHUB_REPO_ID"
+    fi
   else
     erro "GitHub: o token de $GITHUB_USUARIO não respondeu (rede ou login vencido)"
   fi
+  unset TOKEN_GH
 else
   erro "GitHub: a conta $GITHUB_USUARIO não está logada no gh (gh auth login)"
 fi
 
-# Repositório local
-if [ -d "$DIR/.git" ]; then
-  REMOTO="$(git -C "$DIR" remote get-url origin 2>/dev/null)"
-  if [ -z "$REMOTO" ]; then
-    info "Git: repositório local sem remoto origin (esperado: $GITHUB_REPO)"
-  elif [[ "$REMOTO" == *"$GITHUB_REPO"* ]]; then
-    ok "Git: origin aponta para $GITHUB_REPO"
-  else
-    erro "Git: origin aponta para outro repositório ($REMOTO); esperado $GITHUB_REPO"
-  fi
-else
-  info "Git: repositório ainda não criado nesta pasta (tarefa do M1)"
-fi
+# Conferir também pushurl. Não imprimir o remoto, que pode conter credenciais.
+for direction in fetch push; do
+  options=(--all)
+  if [ "$direction" = push ]; then options+=(--push); fi
+  remote="$(git -C "$DIR" remote get-url "${options[@]}" origin 2>/dev/null)"
+  case "${remote%.git}" in
+    "https://github.com/$GITHUB_REPO"|"git@github.com:$GITHUB_REPO"|"ssh://git@github.com/$GITHUB_REPO")
+      ok "Git: origin ($direction) aponta para $GITHUB_REPO" ;;
+    *) erro "Git: origin ($direction) ausente, múltiplo ou diferente de $GITHUB_REPO" ;;
+  esac
+done
 
 # 1Password: a conta de serviço do agente deve enxergar só o cofre do projeto
 if TOKEN_OP="$(security find-generic-password -a "$USER" -s "$OP_CHAVEIRO" -w 2>/dev/null)"; then
@@ -65,7 +99,8 @@ if [ -n "$SUPABASE_PROJECT_REF" ]; then
 else
   info "MCP Supabase ($MCP_SUPABASE): antes do primeiro uso, chamar list_organizations e conferir a organização \"${SUPABASE_ORG:-ainda não registrada}\". Se aparecer organização de outro cliente, parar"
 fi
-info "MCP Vercel ($MCP_VERCEL): antes do primeiro uso, chamar list_teams e conferir o time \"${VERCEL_TEAM:-ainda não registrado}\". Se aparecer time de outro cliente, parar"
+info "MCP Vercel ($MCP_VERCEL): list_teams deve retornar apenas $VERCEL_TEAM ($VERCEL_TEAM_ID). Em get_project, conferir $VERCEL_PROJETO ($VERCEL_PROJECT_ID) e accountId da equipe. Entrada: $VERCEL_DEMO_URL"
+info "Conta de login do cliente: CLIENTE_LOGIN_ESPERADO na cópia local ou AGENTS.md §7. Os MCPs ainda exigem leitura real nesta sessão"
 info "Bloqueados neste projeto (contas de outros clientes): $(printf 'mcp__%s ' $MCPS_BLOQUEADOS)"
 
 if [ "$alertas" -eq 0 ]; then

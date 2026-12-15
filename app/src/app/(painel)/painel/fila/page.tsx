@@ -1,3 +1,6 @@
+import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
+import { Board } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
 import { getWorkQueue } from "@/modules/queue/queries";
@@ -17,8 +20,18 @@ const date = (value: string | null) =>
 export default async function WorkQueue({
   searchParams,
 }: {
-  searchParams: Promise<{ situacao?: string; depois?: string; prazo?: string }>;
+  searchParams: Promise<{
+    anterior?: string;
+    verba?: string;
+    origem?: string;
+    situacao?: string;
+    depois?: string;
+    prazo?: string;
+  }>;
 }) {
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <Board filters={await searchParams} queueOnly />;
+
   await requireRole(["calculator"]);
   const search = await searchParams,
     data = await getWorkQueue(search.situacao, search.depois, search.prazo),
@@ -122,9 +135,14 @@ export default async function WorkQueue({
                         <td>{v.type}</td>
                         <td>{v.complexity}</td>
                         <td className="queue-money">
-                          {queueMoney(row.total_cents)}
+                          {queueMoney(row.totalCents)}
                         </td>
-                        <td>{row.payment}</td>
+                        <td>
+                          {row.payment}
+                          {row.paymentNote && (
+                            <p className="field-help">{row.paymentNote}</p>
+                          )}
+                        </td>
                         <td>{v.status}</td>
                         <td>
                           <time dateTime={row.internal_due_date ?? undefined}>
@@ -169,7 +187,7 @@ export default async function WorkQueue({
                       {[
                         ["Tipo", v.type],
                         ["Complexidade", v.complexity],
-                        ["Valor", queueMoney(row.total_cents)],
+                        ["Valor", queueMoney(row.totalCents)],
                         ["Pagamento", row.payment],
                         ["Situação", v.status],
                         ["Prazo interno", date(row.internal_due_date)],
@@ -180,6 +198,9 @@ export default async function WorkQueue({
                         </div>
                       ))}
                     </dl>
+                    {row.paymentNote && (
+                      <p className="field-help">{row.paymentNote}</p>
+                    )}
                   </li>
                 );
               })}
