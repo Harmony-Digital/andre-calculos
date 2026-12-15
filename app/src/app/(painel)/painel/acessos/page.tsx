@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { AuditPage } from "@/modules/review/controls";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
@@ -20,7 +21,8 @@ export default async function FileAccessAudit({
 }: {
   searchParams: Promise<FileAuditSearch>;
 }) {
-  if (localMode()) return <AuditPage />;
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <AuditPage />;
 
   await requireRole(["calculator"]);
   const search = await searchParams,

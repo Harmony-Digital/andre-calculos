@@ -8,10 +8,10 @@ import {
   FileText,
   ArrowRight,
 } from "lucide-react";
-import { authorize } from "@/modules/auth/session";
+
 import { formatMoney } from "@/lib/utils";
 import { calculationLabels } from "@/modules/checklist/v1";
-import { transaction } from "./local";
+import { readBook, reviewSession } from "./repository";
 import { Action, Upload } from "./forms";
 import {
   Dates,
@@ -27,7 +27,6 @@ import {
   canRead,
   fileLabels,
   paid,
-  people,
   type Operation,
   type Kind,
   type Entry,
@@ -329,9 +328,9 @@ export async function ReviewFolder({
   id: string;
   panel?: boolean;
 }) {
-  const { user } = await authorize([panel ? "calculator" : "client"]);
-  const actor = Object.values(people).find((p) => p.id === user.id)!;
-  const book = transaction((b) => b);
+  const session = await reviewSession([panel ? "calculator" : "client"]);
+  const actor = session.person;
+  const book = await readBook(session, (b) => b);
   const o = book.orders.find((o) => o.id === id);
   if (!o || !belongs(o, actor)) notFound();
   const restricted = panel && !paid(o);

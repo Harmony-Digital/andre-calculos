@@ -1,11 +1,17 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { AccountInfo } from "@/modules/review/dashboard";
 import { requireRole } from "@/modules/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
 import { ProfileForm, DeletionForm } from "@/components/profile-form";
 import { AuthForm } from "@/components/auth-form";
-export default async function Account() {
-  if (localMode()) return <AccountInfo />;
+export default async function Account({
+  searchParams,
+}: {
+  searchParams: Promise<{ anterior?: string }>;
+}) {
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <AccountInfo />;
 
   const { profile, user } = await requireRole(["client"]);
   const db = await createSessionClient();

@@ -1,11 +1,9 @@
-import { authorize } from "@/modules/auth/session";
-import { localRequest, transaction } from "@/modules/review/local";
 import {
-  people,
-  fileLabels,
-  canRead,
-  type Kind,
-} from "@/modules/review/workflow";
+  reviewSession,
+  readAttachment,
+  updateBook,
+} from "@/modules/review/repository";
+import { fileLabels, canRead, type Kind } from "@/modules/review/workflow";
 import { sampleFile } from "@/modules/review/example-file";
 const denied = () =>
   new Response(null, {
@@ -17,24 +15,16 @@ export async function GET(
   { params }: { params: Promise<{ id: string; kind: string }> },
 ) {
   try {
-    if (!(await localRequest())) return denied();
-    const { user } = await authorize(["client", "calculator"]);
-    const actor = Object.values(people).find((p) => p.id === user.id);
+    const session = await reviewSession(["client", "calculator"]);
+    const actor = session.person;
     const { id, kind } = await params;
     if (!actor || !Object.hasOwn(fileLabels, kind)) return denied();
     const key = kind as Kind;
     const preview = new URL(request.url).searchParams.get("ver") === "1";
-    const found = transaction((book, db) => {
+    const found = await updateBook(session, "file", (book) => {
       const order = book.orders.find((o) => o.id === id);
       if (!order || !canRead(order, key, actor)) return null;
       const file = order.files[key]!;
-      const stored =
-        file === "example"
-          ? null
-          : db
-              .prepare("select mime,bytes from attachments where id=?")
-              .get(file);
-      if (stored === undefined) return null;
       book.audit.unshift({
         at: new Date().toISOString(),
         name: actor.name,
@@ -42,10 +32,13 @@ export async function GET(
         kind: key,
         mode: preview ? "Prévia" : "Download",
       });
-      return { order, stored };
+      return { order, key: file };
     });
     if (!found) return denied();
-    const file = found.stored ?? (await sampleFile(key, found.order));
+    const file =
+      found.key === "example"
+        ? await sampleFile(key, found.order)
+        : await readAttachment(session, found.key);
     const mime = String(file.mime);
     const ext =
       mime === "application/pdf"

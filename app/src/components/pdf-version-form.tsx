@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "./use-hydrated";
 import { useActionState, useId, useState } from "react";
 import {
   savePdfVersion,
@@ -24,6 +25,7 @@ export function PdfVersionForm({
   entry?: { id: string; revision: number };
   disabled?: boolean;
 }) {
+  const hydrated = useHydrated();
   const prefix = useId(),
     [initialKey] = useState(requestId);
   const [values, setValues] = useState({
@@ -91,7 +93,10 @@ export function PdfVersionForm({
       }).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <fieldset disabled={pending || disabled} className="plain-fieldset">
+      <fieldset
+        disabled={!hydrated || pending || disabled}
+        className="plain-fieldset"
+      >
         <legend className="sr-only">{label}</legend>
         {operation === "register" && (
           <>

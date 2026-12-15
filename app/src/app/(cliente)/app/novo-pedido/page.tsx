@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { NewSimulation } from "@/modules/review/dashboard";
 import { CalculationUpdateContext } from "@/components/calculation-update-context";
 import { LaborChecklist } from "@/components/labor-checklist";
@@ -7,9 +8,18 @@ import { getComplexitySettings } from "@/modules/settings/queries";
 export default async function NewOrderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rascunho?: string; origem?: string }>;
+  searchParams: Promise<{
+    anterior?: string;
+    rascunho?: string;
+    origem?: string;
+  }>;
 }) {
-  if (localMode())
+  if (
+    localMode() ||
+    (reviewMode() &&
+      !(await searchParams).rascunho &&
+      (await searchParams).anterior !== "1")
+  )
     return <NewSimulation parent={(await searchParams).origem} />;
 
   const { rascunho } = await searchParams;

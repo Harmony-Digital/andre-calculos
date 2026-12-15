@@ -1397,6 +1397,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      read_portal_review: {
+        Args: { actor: string };
+        Returns: Json;
+      };
+      save_portal_review: {
+        Args: {
+          actor: string;
+          expected_revision: number;
+          payload: Json;
+          event_name: string;
+        };
+        Returns: number;
+      };
       save_launch_task_progress: {
         Args: {
           target_task: string;

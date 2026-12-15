@@ -1,12 +1,11 @@
-import { authorize } from "@/modules/auth/session";
-import { transaction } from "./local";
+import { readBook, reviewSession } from "./repository";
 import { Action } from "./forms";
 import { people, fileLabels } from "./workflow";
 import { dateTime } from "./dashboard";
 import { services } from "./planner";
 export async function SettingsPage({ clients = false }: { clients?: boolean }) {
-  await authorize(["calculator"]);
-  const { settings: s, clients: list } = transaction((b) => b);
+  const session = await reviewSession(["calculator"]);
+  const { settings: s, clients: list } = await readBook(session, (b) => b);
   if (clients)
     return (
       <div className="rv">
@@ -196,8 +195,8 @@ export async function SettingsPage({ clients = false }: { clients?: boolean }) {
   );
 }
 export async function AuditPage() {
-  await authorize(["calculator"]);
-  const audit = transaction((b) => b.audit);
+  const session = await reviewSession(["calculator"]);
+  const audit = await readBook(session, (b) => b.audit);
   return (
     <div className="rv">
       <h1>Acessos a arquivos</h1>

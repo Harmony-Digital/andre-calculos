@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { Board } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -38,7 +39,8 @@ export default async function Panel({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  if (localMode()) return <Board filters={await searchParams} />;
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <Board filters={await searchParams} />;
 
   const session = await requireRole(["calculator", "admin"]);
   if (session.profile.role === "admin")

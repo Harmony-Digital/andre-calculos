@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { OrdersList } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
@@ -11,9 +12,14 @@ import { queueMoney } from "@/modules/queue/queue";
 export default async function Orders({
   searchParams,
 }: {
-  searchParams: Promise<{ selecao?: string; depois?: string }>;
+  searchParams: Promise<{
+    anterior?: string;
+    selecao?: string;
+    depois?: string;
+  }>;
 }) {
-  if (localMode()) return <OrdersList />;
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <OrdersList />;
 
   await requireRole(["calculator"]);
   const search = await searchParams,

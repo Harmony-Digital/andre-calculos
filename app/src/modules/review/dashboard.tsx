@@ -13,7 +13,7 @@ import { calculationLabels } from "@/modules/checklist/v1";
 import { formatMoney } from "@/lib/utils";
 import { orderStateLabels } from "@/modules/orders/state-machine";
 import { deadlineBadge } from "@/modules/queue/queue";
-import { authorize } from "@/modules/auth/session";
+
 import { active, paid, people, type Entry } from "./workflow";
 import {
   clock,
@@ -24,7 +24,8 @@ import {
   type Settings,
 } from "./planner";
 import { addBusinessDays, isBusinessDay } from "@/modules/deadlines/calendar";
-import { transaction } from "./local";
+import { hostedValidationEnabled } from "@/modules/validation/environment";
+import { readBook, reviewSession } from "./repository";
 import { Simulator } from "./simulator";
 import { existingLoad } from "./workflow";
 
@@ -62,6 +63,35 @@ export function Today({ panel = false }: { panel?: boolean }) {
         </Link>
       )}
     </div>
+  );
+}
+function Previous({ panel = false }: { panel?: boolean }) {
+  if (!hostedValidationEnabled(process.env)) return null;
+  const links = panel
+    ? [
+        ["/painel", "Painel"],
+        ["/painel/pedidos", "Pedidos"],
+        ["/painel/fila", "Fila"],
+        ["/painel/clientes", "Clientes"],
+        ["/painel/acessos", "Acessos"],
+        ["/painel/configuracoes", "Configurações"],
+      ]
+    : [
+        ["/app", "Processos e rascunhos"],
+        ["/app/novo-pedido", "Checklist completo"],
+        ["/app/conta", "Minha conta"],
+      ];
+  return (
+    <details className="rv-box">
+      <summary>Consultar a demonstração anterior</summary>
+      <div className="rv-inline">
+        {links.map(([path, label]) => (
+          <Link className="rv-link" href={path + "?anterior=1"} key={path}>
+            {label}
+          </Link>
+        ))}
+      </div>
+    </details>
   );
 }
 export function title(row: Entry) {
@@ -146,8 +176,11 @@ function WorkSection({ headline, rows }: { headline: string; rows: Entry[] }) {
   );
 }
 export async function LawyerDashboard({ batch }: { batch?: string }) {
-  const { user } = await authorize(["client"]);
-  const all = transaction((b) => b.orders.filter((o) => o.owner === user.id));
+  const session = await reviewSession(["client"]);
+  const user = session.person;
+  const all = await readBook(session, (b) =>
+    b.orders.filter((o) => o.owner === user.id),
+  );
   const delivered = all.filter((o) => o.delivered);
   const pending = all.filter((o) => !o.delivered && todo(o));
   const work = all.filter((o) => !o.delivered && !todo(o));
@@ -190,13 +223,15 @@ export async function LawyerDashboard({ batch }: { batch?: string }) {
           </Link>
         ))}
       </section>
+      <Previous />
     </div>
   );
 }
 export async function NewSimulation({ parent }: { parent?: string }) {
-  const { user } = await authorize(["client"]);
+  const session = await reviewSession(["client"]);
+  const user = session.person;
   const now = clock();
-  const data = transaction((b) => ({
+  const data = await readBook(session, (b) => ({
     prior: b.orders
       .filter((o) => o.delivered && o.owner === user.id)
       .map((o) => ({
@@ -250,8 +285,8 @@ export async function Board({
   queueOnly?: boolean;
   filters: Record<string, string | undefined>;
 }) {
-  await authorize(["calculator"]);
-  const { orders, settings } = transaction((b) => b);
+  const session = await reviewSession(["calculator"]);
+  const { orders, settings } = await readBook(session, (b) => b);
   const queue = orders
     .filter(active)
     .sort((a, b) => a.line.internal.localeCompare(b.line.internal));
@@ -397,6 +432,7 @@ export async function Board({
   return (
     <div className="rv">
       <Today panel />
+      {!queueOnly && <Previous panel />}
       <div className="rv-board">
         <div className="rv-stack">
           <div className="rv-title">
@@ -428,8 +464,8 @@ export async function Board({
   );
 }
 export async function OrdersList() {
-  await authorize(["calculator"]);
-  const { orders } = transaction((b) => b);
+  const session = await reviewSession(["calculator"]);
+  const { orders } = await readBook(session, (b) => b);
   return (
     <div className="rv">
       <h1>Pedidos</h1>
@@ -450,8 +486,9 @@ export async function OrdersList() {
   );
 }
 export async function AccountInfo() {
-  const { user } = await authorize(["client"]);
-  const client = transaction((b) => b.clients[user.id]);
+  const session = await reviewSession(["client"]);
+  const user = session.person;
+  const client = await readBook(session, (b) => b.clients[user.id]);
   const userInfo = Object.values(people).find((p) => p.id === user.id)!;
   return (
     <div className="rv">

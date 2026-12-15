@@ -132,8 +132,9 @@ export function existingLoad(
   }
   return used;
 }
+export class ReviewError extends Error {}
 export function check(ok: unknown, message: string): asserts ok {
-  if (!ok) throw new Error(message);
+  if (!ok) throw new ReviewError(message);
 }
 export function origin(book: Book, actor: Person, d: RequestData) {
   if (d.source !== "own") return null;

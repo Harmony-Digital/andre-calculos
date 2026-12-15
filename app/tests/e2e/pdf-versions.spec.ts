@@ -96,6 +96,15 @@ test("versões de PDF preservam leitura, correspondências e origem do índice",
       await page
         .getByRole("button", { name: "Abrir conferência", exact: true })
         .click();
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get("arquivo") === id,
+      );
+      await expect(page.locator(".pdf-review-viewer")).toContainText(
+        "Referência: " + id,
+      );
+      await expect(
+        page.getByRole("button", { name: "Visualizar PDF", exact: true }),
+      ).toBeEnabled();
     };
     const register = async (previous?: string) => {
       const form = page.getByRole("form", {

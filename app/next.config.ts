@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
         },
       }
     : {}),
+  ...(process.env.ANDRE_VALIDATION_MODE === "1" &&
+  process.env.VERCEL_PROJECT_ID === "prj_tdmzmC6utVU2fHPz0iVhroMD8NtI"
+    ? { experimental: { serverActions: { bodySizeLimit: "4mb" } } }
+    : {}),
   serverExternalPackages: ["@react-pdf/renderer"],
   outputFileTracingIncludes: {
     "/api/processes/*/decisions/pdf": ["./public/pdf-fonts/*.woff"],

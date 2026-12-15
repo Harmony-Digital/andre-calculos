@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { changeOrder, configure, emitBatch, type Result } from "./actions";
 import { LoaderCircle } from "lucide-react";
@@ -25,13 +25,34 @@ export function Action({
     { message: "" },
   );
   const router = useRouter();
+  const [tooLarge, setTooLarge] = useState(false);
   useEffect(() => {
     if (state.href) {
       router.push(state.href);
     }
   }, [router, state]);
   return (
-    <form action={action} className="rv-form">
+    <form
+      action={action}
+      className="rv-form"
+      onSubmit={(event) => {
+        const files = Array.from(
+          new FormData(event.currentTarget).values(),
+        ).filter((v): v is File => v instanceof File);
+        const max = location.hostname === "127.0.0.1" ? 11500000 : 3850000;
+        const invalid =
+          files.some((f) => f.size > 3000000) ||
+          files.reduce((sum, f) => sum + f.size, 0) > max;
+        setTooLarge(invalid);
+        if (invalid) event.preventDefault();
+      }}
+    >
+      {tooLarge && (
+        <p role="alert" className="rv-alert">
+          Use arquivos fictícios de até 3 MB cada. Na versão online, envie no
+          máximo 3,8 MB no total ou escolha os exemplos.
+        </p>
+      )}
       {id && (
         <>
           <input type="hidden" name="id" value={id} />

@@ -1,10 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { randomUUID } from "node:crypto";
+
 import { z } from "zod";
-import type { DatabaseSync } from "node:sqlite";
-import { authorize } from "@/modules/auth/session";
-import { localRequest, transaction } from "./local";
+
+import { reviewSession, updateBook, type Attachment } from "./repository";
 import {
   clock,
   requestSchema,
@@ -14,6 +13,7 @@ import {
   type RequestData,
 } from "./planner";
 import {
+  ReviewError,
   actionNames,
   advance,
   belongs,
@@ -21,7 +21,6 @@ import {
   existingLoad,
   makeEntry,
   origin,
-  people,
   type Book,
   type Entry,
   type Person,
@@ -29,23 +28,10 @@ import {
 } from "./workflow";
 import { formatMoney } from "@/lib/utils";
 export type Result = { message: string; ok?: boolean; href?: string };
-async function viewer() {
-  check(await localRequest(true), "Demonstração local indisponível.");
-  const { user, profile } = await authorize(["calculator", "client"]);
-  const person = Object.values(people).find(
-    (p) => p.id === user.id && p.role === profile.role,
-  );
-  check(person, "Acesso indisponível.");
-  return person;
-}
 function problem(e: unknown) {
   return {
     message:
-      e instanceof Error &&
-      !("code" in e) &&
-      !(e instanceof z.ZodError) &&
-      !(e instanceof SyntaxError) &&
-      !(e instanceof TypeError)
+      e instanceof ReviewError
         ? e.message
         : "Confira os dados e tente novamente.",
   };
@@ -55,12 +41,12 @@ function done(message: string, href?: string) {
   revalidatePath("/painel", "layout");
   return { ok: true, message, href };
 }
-type Attachment = { mime: string; bytes: Uint8Array } | "example";
+
 async function upload(
   form: FormData,
   key: string,
   kind: Kind,
-): Promise<Attachment> {
+): Promise<Attachment | "example"> {
   const f = form.get(key);
   if (!(f instanceof File) || !f.size) {
     check(
@@ -84,20 +70,11 @@ async function upload(
   check(pdf && kind !== "pjc", "Confira o formato do arquivo fictício.");
   return { bytes, mime: "application/pdf" };
 }
-function store(db: DatabaseSync, data: Attachment) {
-  if (data === "example") return data;
-  const id = randomUUID();
-  db.prepare("insert into attachments values(?,?,?)").run(
-    id,
-    data.mime,
-    data.bytes,
-  );
-  return id;
-}
 const batch = z.array(requestSchema).min(1).max(30);
 export async function emitBatch(_: Result, form: FormData): Promise<Result> {
   try {
-    const actor = await viewer();
+    const session = await reviewSession(["client", "calculator"], true);
+    const actor = session.person;
     check(actor.role === "client", "Somente o advogado pode pedir orçamentos.");
     const parsed = batch.safeParse(JSON.parse(String(form.get("requests"))));
     check(
@@ -114,7 +91,7 @@ export async function emitBatch(_: Result, form: FormData): Promise<Result> {
         d.source === "new" ? null : upload(form, "prior" + i, "prior"),
       ),
     );
-    const ids = transaction((book, db) => {
+    const ids = await updateBook(session, "batch", (book, store) => {
       const now = clock(),
         at = new Date().toISOString();
       const inputs = requests.map((request) => ({
@@ -150,7 +127,7 @@ export async function emitBatch(_: Result, form: FormData): Promise<Result> {
           book.clients[actor.id],
           at,
         );
-        if (prior[i]) row.files.prior = store(db, prior[i]!);
+        if (prior[i]) row.files.prior = store(prior[i]!);
         result.push(id);
         book.orders.unshift(row);
       }
@@ -267,7 +244,8 @@ function revise(
 }
 export async function changeOrder(_: Result, form: FormData): Promise<Result> {
   try {
-    const actor = await viewer();
+    const session = await reviewSession(["client", "calculator"], true);
+    const actor = session.person;
     const operation = z.enum(actionNames).parse(form.get("operation"));
     const file =
       operation === "receipt" || operation === "document"
@@ -281,7 +259,7 @@ export async function changeOrder(_: Result, form: FormData): Promise<Result> {
             ),
           )
         : null;
-    const message = transaction((book, db) => {
+    const message = await updateBook(session, "order", (book, store) => {
       const row = book.orders.find((o) => o.id === form.get("id"));
       check(row && belongs(row, actor), "Pedido indisponível.");
       check(
@@ -337,7 +315,7 @@ export async function changeOrder(_: Result, form: FormData): Promise<Result> {
       advance(row, actor, operation, {
         at,
         day: clock().today,
-        file: file ? store(db, file) : undefined,
+        file: file ? store(file) : undefined,
         amount: operation === "confirm" ? money(form.get("amount")) : undefined,
         reviewed: form.get("reviewed") === "on",
         note: String(form.get("note") || "")
@@ -345,9 +323,9 @@ export async function changeOrder(_: Result, form: FormData): Promise<Result> {
           .slice(0, 500),
         deliverables: deliveries
           ? {
-              calculation: store(db, deliveries[0]),
-              opinion: store(db, deliveries[1]),
-              pjc: store(db, deliveries[2]),
+              calculation: store(deliveries[0]),
+              opinion: store(deliveries[1]),
+              pjc: store(deliveries[2]),
             }
           : undefined,
       });
@@ -360,12 +338,13 @@ export async function changeOrder(_: Result, form: FormData): Promise<Result> {
 }
 export async function configure(_: Result, form: FormData): Promise<Result> {
   try {
-    const actor = await viewer();
+    const session = await reviewSession(["client", "calculator"], true);
+    const actor = session.person;
     check(
       actor.role === "calculator",
       "Apenas o André pode alterar as regras.",
     );
-    transaction((book) => {
+    await updateBook(session, "settings", (book) => {
       const cfg = book.settings;
       check(
         cfg.version === Number(form.get("version")),

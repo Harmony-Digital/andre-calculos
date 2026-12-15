@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { SettingsPage } from "@/modules/review/controls";
 import { getConfiguration } from "@/modules/settings/queries";
 import {
@@ -15,8 +16,13 @@ const reais = (value: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
     value / 100,
   );
-export default async function Configuration() {
-  if (localMode()) return <SettingsPage />;
+export default async function Configuration({
+  searchParams,
+}: {
+  searchParams: Promise<{ anterior?: string }>;
+}) {
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <SettingsPage />;
 
   const { values, priceValues, history, deliveryPolicy, role } =
     await getConfiguration();

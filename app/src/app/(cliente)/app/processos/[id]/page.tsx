@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { ReviewFolder } from "@/modules/review/folder";
 import { ProcessFolder } from "@/components/process-folder";
 import { processTab } from "@/modules/processes/tabs";
@@ -11,7 +12,8 @@ export default async function Folder({
   searchParams: Promise<{ aba?: string; antes?: string; tipo?: string }>;
 }) {
   const { id } = await params;
-  if (localMode()) return <ReviewFolder id={id} />;
+  if (localMode() || (reviewMode() && /^MAR-[0-9]{3,}$/.test(id)))
+    return <ReviewFolder id={id} />;
 
   const search = await searchParams;
   return (

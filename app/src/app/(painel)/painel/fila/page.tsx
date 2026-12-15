@@ -1,4 +1,5 @@
 import { localMode } from "@/modules/review/local";
+import { reviewMode } from "@/modules/review/repository";
 import { Board } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
@@ -20,6 +21,7 @@ export default async function WorkQueue({
   searchParams,
 }: {
   searchParams: Promise<{
+    anterior?: string;
     verba?: string;
     origem?: string;
     situacao?: string;
@@ -27,7 +29,8 @@ export default async function WorkQueue({
     prazo?: string;
   }>;
 }) {
-  if (localMode()) return <Board filters={await searchParams} queueOnly />;
+  if (localMode() || (reviewMode() && (await searchParams).anterior !== "1"))
+    return <Board filters={await searchParams} queueOnly />;
 
   await requireRole(["calculator"]);
   const search = await searchParams,

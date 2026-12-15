@@ -12,6 +12,10 @@ O estado efetivo da publicação fica somente em `plan.md`, seção Onde estamos
 4. Para esta primeira validação, o agente está autorizado pelo pedido “Configure e publique” a cadastrar na Vercel, em Production, `APP_BASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` e `ANDRE_VALIDATION_MODE=1`. Essa autorização específica prevalece sobre a atribuição geral das variáveis ao Fábio no AGENTS.md. Valores secretos não entram neste documento, no repositório ou no chat; login e consentimento OAuth continuam humanos. As duas origens devem corresponder ao manifesto. System Environment Variables devem expor `VERCEL=1`, `VERCEL_ENV=production` e o `VERCEL_PROJECT_ID` correto.
 5. Não cadastrar credenciais de provedores reais, `CRON_SECRET`, cron ou transporte externo. O opt-in de validação não habilita Asaas, e-mail, WhatsApp nem cadastro público com textos em rascunho.
 
+## Avaliação de dezembro
+
+Para as telas MAR, seguir o [roteiro da primeira avaliação](primeira-avaliacao.md). A migração 0123 mantém a área fictícia em `private.portal_review`, sem leitura direta, com RLS e funções acessíveis somente pelo servidor. O bucket `andre-validacao-dezembro` é privado. O acesso aos dados depende dos três perfis reservados, da sessão confirmada e da origem de validação. Os pedidos antigos permanecem acessíveis em **Consultar a demonstração anterior**. O planejamento conserva o armazenamento da migração 0122. Não usar a base de trabalho local na Vercel.
+
 ## Cenários e acesso
 
 `manifesto-base.json` reserva três contas fictícias e quatro pastas. O roteiro principal usa orçamento, cálculo em andamento e entrega; a atualização fica na pasta do pedido entregue. A pasta do outro cliente serve à conferência de isolamento.
