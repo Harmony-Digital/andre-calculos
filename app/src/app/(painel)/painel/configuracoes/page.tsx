@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { SettingsPage } from "@/modules/review/controls";
 import { getConfiguration } from "@/modules/settings/queries";
 import {
   ServiceSettingsForm,
@@ -14,6 +16,8 @@ const reais = (value: number) =>
     value / 100,
   );
 export default async function Configuration() {
+  if (localMode()) return <SettingsPage />;
+
   const { values, priceValues, history, deliveryPolicy, role } =
     await getConfiguration();
   const notifications =

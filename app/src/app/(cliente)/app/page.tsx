@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { LawyerDashboard } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { Plus, Clock3, FolderOpen, FileCheck2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -9,7 +11,13 @@ const stats = [
   { label: "Aguardando você", icon: Clock3 },
   { label: "Entregues", icon: FileCheck2 },
 ];
-export default async function Processes() {
+export default async function Processes({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  if (localMode()) return <LawyerDashboard batch={(await searchParams).lote} />;
+
   const [processes, drafts] = await Promise.all([
     listProcesses(),
     listDrafts(),

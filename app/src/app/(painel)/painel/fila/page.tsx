@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { Board } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
 import { getWorkQueue } from "@/modules/queue/queries";
@@ -17,8 +19,16 @@ const date = (value: string | null) =>
 export default async function WorkQueue({
   searchParams,
 }: {
-  searchParams: Promise<{ situacao?: string; depois?: string; prazo?: string }>;
+  searchParams: Promise<{
+    verba?: string;
+    origem?: string;
+    situacao?: string;
+    depois?: string;
+    prazo?: string;
+  }>;
 }) {
+  if (localMode()) return <Board filters={await searchParams} queueOnly />;
+
   await requireRole(["calculator"]);
   const search = await searchParams,
     data = await getWorkQueue(search.situacao, search.depois, search.prazo),

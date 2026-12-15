@@ -1,4 +1,5 @@
 "use server";
+import { localRequest, transaction } from "@/modules/review/local";
 import { revalidatePath } from "next/cache";
 import { authorize } from "@/modules/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -22,6 +23,24 @@ export async function moveLaunchTask(
       message: "Confira a tarefa e a situação antes de salvar.",
     };
   try {
+    if (await localRequest(true)) {
+      const { taskKey: key, status, revision } = parsed.data;
+      const result = transaction((book) => {
+        if ((book.planning[key]?.revision ?? 0) !== revision)
+          return {
+            success: false,
+            message: "A tarefa mudou. Recarregue o planejamento.",
+          };
+        const task = (book.planning[key] = { status, revision: revision + 1 });
+        return {
+          success: true,
+          message: "Situação da tarefa salva.",
+          task: { key, ...task },
+        };
+      });
+      revalidatePath("/painel/planejamento");
+      return result;
+    }
     const db = await createSessionClient();
     const { taskKey, status, revision } = parsed.data;
     const saved = await db.rpc("save_launch_task_progress", {

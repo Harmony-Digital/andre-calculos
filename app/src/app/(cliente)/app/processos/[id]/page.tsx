@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { ReviewFolder } from "@/modules/review/folder";
 import { ProcessFolder } from "@/components/process-folder";
 import { processTab } from "@/modules/processes/tabs";
 export const maxDuration = 300;
@@ -9,6 +11,8 @@ export default async function Folder({
   searchParams: Promise<{ aba?: string; antes?: string; tipo?: string }>;
 }) {
   const { id } = await params;
+  if (localMode()) return <ReviewFolder id={id} />;
+
   const search = await searchParams;
   return (
     <ProcessFolder

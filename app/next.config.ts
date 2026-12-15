@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   ...(process.env.ANDRE_LOCAL_BUILD === "1" && !process.env.VERCEL
     ? {
         experimental: {
+          ...(process.env.ANDRE_LOCAL_REVIEW === "1"
+            ? { serverActions: { bodySizeLimit: "12mb" } }
+            : {}),
           turbopackPluginRuntimeStrategy: "workerThreads" as const,
         },
       }

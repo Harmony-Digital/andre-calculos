@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { Board } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/modules/auth/session";
@@ -31,7 +33,13 @@ const cards = [
   },
   { key: "overdue", label: "Atrasados", href: "/painel/fila?prazo=atrasados" },
 ] as const;
-export default async function Panel() {
+export default async function Panel({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  if (localMode()) return <Board filters={await searchParams} />;
+
   const session = await requireRole(["calculator", "admin"]);
   if (session.profile.role === "admin")
     return (

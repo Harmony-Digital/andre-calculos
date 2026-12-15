@@ -1,3 +1,4 @@
+import { reviewLesson } from "@/modules/review/training";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -35,7 +36,8 @@ function DiagramNode({ step }: { step: TrainingStep }) {
   );
 }
 
-export function TrainingGuide() {
+export function TrainingGuide({ review = false }: { review?: boolean }) {
+  const steps = review ? trainingSteps.map(reviewLesson) : trainingSteps;
   return (
     <div className={styles.guide}>
       <header className={styles.intro}>
@@ -94,10 +96,8 @@ export function TrainingGuide() {
           aria-label="Fluxograma do advogado e do André"
         >
           {trainingStages.map((stage, index) => {
-            const lawyer = trainingSteps.find(
-              (step) => step.id === stage.lawyer,
-            )!;
-            const calculator = trainingSteps.find(
+            const lawyer = steps.find((step) => step.id === stage.lawyer)!;
+            const calculator = steps.find(
               (step) => step.id === stage.calculator,
             )!;
             return (
@@ -216,7 +216,7 @@ export function TrainingGuide() {
                 </p>
               </div>
             </div>
-            {trainingSteps
+            {steps
               .filter((step) => step.role === role)
               .map((step) => (
                 <section

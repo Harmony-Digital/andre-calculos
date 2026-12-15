@@ -1,3 +1,4 @@
+import { localMode, transaction } from "@/modules/review/local";
 import "server-only";
 import { authorize } from "@/modules/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -11,6 +12,10 @@ export async function getLaunchPlan(): Promise<LaunchPlanData> {
     status: task.initialStatus,
     revision: 0,
   }));
+  if (localMode())
+    return transaction((book) => ({
+      tasks: tasks.map((task) => ({ ...task, ...book.planning[task.key] })),
+    }));
   try {
     const db = await createSessionClient();
     const result = await db

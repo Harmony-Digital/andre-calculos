@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { SettingsPage } from "@/modules/review/controls";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { ClientContractForm } from "@/components/client-contract-form";
@@ -8,6 +10,8 @@ export default async function Clients({
 }: {
   searchParams: Promise<{ periodo?: string; depois?: string }>;
 }) {
+  if (localMode()) return <SettingsPage clients />;
+
   await requireRole(["calculator"]);
   const search = await searchParams,
     data = await getPanelClients(search.periodo, search.depois),

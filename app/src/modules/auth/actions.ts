@@ -1,4 +1,5 @@
 "use server";
+import { localMode, changeSession } from "@/modules/review/local";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -104,6 +105,11 @@ export async function changePassword(
   redirect("/entrar?senha=atualizada");
 }
 export async function logout() {
+  if (localMode()) {
+    await changeSession();
+    revalidatePath("/", "layout");
+    redirect("/entrar");
+  }
   const supabase = await createSessionClient();
   const {
     data: { user },

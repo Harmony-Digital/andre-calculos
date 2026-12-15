@@ -1,3 +1,4 @@
+import { localRequest } from "@/modules/review/local";
 import Link from "next/link";
 import { AuthPage } from "@/components/auth-page";
 import { AuthForm } from "@/components/auth-form";
@@ -10,14 +11,14 @@ export default async function Login({
   searchParams: Promise<{ next?: string; senha?: string; link?: string }>;
 }) {
   const params = await searchParams;
-  if (hostedValidationEnabled(process.env)) {
+  if (hostedValidationEnabled(process.env) || (await localRequest())) {
     return (
       <AuthPage
         title="Conheça o portal por dentro."
         description="Explore os pedidos, os orçamentos e a linha do tempo com processos de demonstração."
         cardTitle="Escolha como deseja entrar"
       >
-        <DemoAccessForm />
+        <DemoAccessForm local={await localRequest()} />
         <p>
           <Link href="/demonstracao" className="text-link">
             Ver apresentação guiada

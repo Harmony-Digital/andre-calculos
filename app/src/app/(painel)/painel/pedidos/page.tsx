@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { OrdersList } from "@/modules/review/dashboard";
 import Link from "next/link";
 import { requireRole } from "@/modules/auth/session";
 import { getPanelOrders } from "@/modules/dashboard/lists";
@@ -11,6 +13,8 @@ export default async function Orders({
 }: {
   searchParams: Promise<{ selecao?: string; depois?: string }>;
 }) {
+  if (localMode()) return <OrdersList />;
+
   await requireRole(["calculator"]);
   const search = await searchParams,
     data = await getPanelOrders(search.selecao, search.depois),

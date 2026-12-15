@@ -1,3 +1,4 @@
+import { localMode, localProfile } from "@/modules/review/local";
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
@@ -6,6 +7,7 @@ import { supabaseConfig } from "@/lib/supabase/config";
 
 export type Role = "client" | "calculator" | "admin";
 export const getSessionProfile = cache(async () => {
+  if (localMode()) return localProfile();
   if (!supabaseConfig()) return null;
   const supabase = await createSessionClient();
   const {

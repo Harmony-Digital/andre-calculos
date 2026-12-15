@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { enterDemo } from "@/modules/validation/demo-access-actions";
 import type { AuthFormState } from "@/modules/auth/forms";
 
-export function DemoAccessForm() {
+export function DemoAccessForm({ local = false }: { local?: boolean }) {
   const [state, submit, pending] = useActionState(
     enterDemo,
     {} as AuthFormState,
@@ -49,6 +49,22 @@ export function DemoAccessForm() {
             Entrar como André
           </button>
         </div>
+        {local && (
+          <details>
+            <summary>Ver outra conta fictícia</summary>
+            <p>
+              Confira o acesso de uma cliente com contrato para pagar no final.
+            </p>
+            <button
+              className="text-link"
+              name="persona"
+              value="second"
+              type="submit"
+            >
+              Entrar como Sofia
+            </button>
+          </details>
+        )}
       </fieldset>
       {pending && (
         <p role="status" aria-live="polite">

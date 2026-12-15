@@ -1,8 +1,12 @@
+import { localMode } from "@/modules/review/local";
+import { AccountInfo } from "@/modules/review/dashboard";
 import { requireRole } from "@/modules/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
 import { ProfileForm, DeletionForm } from "@/components/profile-form";
 import { AuthForm } from "@/components/auth-form";
 export default async function Account() {
+  if (localMode()) return <AccountInfo />;
+
   const { profile, user } = await requireRole(["client"]);
   const db = await createSessionClient();
   const [details, client] = await Promise.all([

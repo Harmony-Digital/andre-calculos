@@ -1,3 +1,5 @@
+import { localMode } from "@/modules/review/local";
+import { NewSimulation } from "@/modules/review/dashboard";
 import { CalculationUpdateContext } from "@/components/calculation-update-context";
 import { LaborChecklist } from "@/components/labor-checklist";
 import { getDraft } from "@/modules/checklist/queries";
@@ -5,8 +7,11 @@ import { getComplexitySettings } from "@/modules/settings/queries";
 export default async function NewOrderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rascunho?: string }>;
+  searchParams: Promise<{ rascunho?: string; origem?: string }>;
 }) {
+  if (localMode())
+    return <NewSimulation parent={(await searchParams).origem} />;
+
   const { rascunho } = await searchParams;
   const [draft, complexitySettings] = await Promise.all([
     rascunho ? getDraft(rascunho) : Promise.resolve(undefined),
