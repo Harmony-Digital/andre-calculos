@@ -10,7 +10,7 @@ import {
 } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
 import { authorizeFile } from "@/modules/files/file-grant";
-import { createSystemClient } from "@/lib/supabase/admin";
+import { createSystemClient } from "@/lib/supabase/admin-node";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { parseByteRange } from "@/modules/files/byte-range";
 

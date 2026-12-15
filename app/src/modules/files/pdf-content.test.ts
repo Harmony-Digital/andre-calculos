@@ -7,15 +7,19 @@ const mocks = vi.hoisted(() => ({
   sign: vi.fn(),
   profile: vi.fn(),
 }));
-vi.mock("server-only", () => ({}));
+// A rota pages/api deve carregar no Node sem a condição react-server.
+// Não simular o marcador server-only neste teste.
 vi.mock("@/lib/supabase/config", () => ({
   supabaseConfig: () => ({ url: "https://storage.invalid", key: "fixture" }),
 }));
-vi.mock("@/lib/supabase/admin", () => ({
-  createSystemClient: () => ({
-    storage: { from: () => ({ createSignedUrl: mocks.sign }) },
-  }),
-}));
+vi.mock("@/lib/supabase/admin-node", async (importOriginal) => {
+  await importOriginal();
+  return {
+    createSystemClient: () => ({
+      storage: { from: () => ({ createSignedUrl: mocks.sign }) },
+    }),
+  };
+});
 vi.mock("@supabase/ssr", () => ({
   parseCookieHeader: () => [],
   createServerClient: () => ({
