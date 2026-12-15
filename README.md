@@ -2,11 +2,11 @@
 
 Portal para advogados contratarem e acompanharem cálculos judiciais realizados e revisados pelo André. Requisitos em `PRD.md`, instruções em `AGENTS.md` e andamento exclusivamente em `plan.md`.
 
-Para retomar em uma nova sessão, comece por [plan.md — Onde estamos](plan.md#onde-estamos), que reúne o ponto de continuidade, evidências e pendências. Leia também o protocolo de sessão de `AGENTS.md`.
+Para retomar em uma nova sessão, consulte [as contas corretas e como validar o acesso](AGENTS.md#7-contas-acessos-e-preflight) e [plan.md — Onde estamos](plan.md#onde-estamos). O GitHub usa `fabioalmeidadigital` em [Harmony-Digital/andre-calculos](https://github.com/Harmony-Digital/andre-calculos). Os acessos ao [Supabase](https://supabase.com/dashboard/project/qtofwbxujshroaafxowr) e à [Vercel](https://vercel.com/projeto-andre1/andre-calculos) usam a conta dedicada do cliente e os servidores `andre-calculos-supabase` e `andre-calculos-vercel`.
 
 ## Desenvolvimento
 
-Requer Node.js 22 ou superior. Na pasta `app`, execute `npm ci`. Execute `npm run check` para formatação, lint, tipos, testes e build. Copie `scripts/contas-esperadas.example` para `scripts/contas-esperadas.env` e confira os identificadores antes de usar o preflight.
+Requer Node.js 22 ou superior. Na pasta `app`, execute `npm ci`. Execute `npm run check` para formatação, lint, tipos, testes e build. Se o arquivo de contas local ainda não existir, use `cp -n scripts/contas-esperadas.example scripts/contas-esperadas.env` na raiz. Execute `bash scripts/preflight.sh` e faça as consultas aos dois MCPs indicadas no guia.
 
 Se o ambiente local bloquear a criação de portas pelo compilador, use `ANDRE_LOCAL_BUILD=1 npm run build` na pasta `app`, com Node.js 22. Essa opção usa o runtime de worker threads documentado pelo Next.js 16.4 para os loaders. Ela só atua quando `VERCEL` está ausente; a hospedagem mantém o runtime padrão. O processamento do Tailwind fica restrito a `globals.css`, enquanto CSS Modules e folhas de dependências usam o processamento nativo do Next.js.
 

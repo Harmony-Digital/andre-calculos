@@ -64,7 +64,7 @@ Este protocolo é o que permite parar no meio e retomar depois, em outra sessão
 1. Ler a §2 e abrir o `plan.md`. Escolher a tarefa pela "Ordem de execução": a primeira `[ ]` sem dependência aberta, que não seja de responsabilidade do Fábio ou do André nem esteja travada por insumo pendente. Se todas estiverem travadas, dizer ao Fábio exatamente o que falta e parar.
 2. Rodar `git status`. Se houver mudança sem commit de uma sessão anterior, entender o que é antes de continuar; não descartar.
 3. Conferir a branch: `main` só recebe merge; o trabalho vai em `feat/…`, `fix/…` ou `docs/…`.
-4. Ler o **preflight de contas**, que o hook de início de sessão roda e injeta no contexto (`scripts/preflight.sh`). Resolver qualquer "PROBLEMA" antes de escrever fora do computador. Antes do primeiro uso de cada MCP na sessão, fazer a conferência dele (§7).
+4. Conferir [as contas e os acessos do projeto](#7-contas-acessos-e-preflight). Se o resultado de início de sessão não estiver no contexto, executar `bash scripts/preflight.sh`. Resolver qualquer "PROBLEMA" antes de escrever fora do computador. Validar também cada MCP na primeira utilização da sessão (§7).
 5. Com o Hub conectado (§10): sincronizar com pull e iniciar a tarefa.
 6. Dizer em uma linha o que será feito.
 
@@ -141,13 +141,17 @@ O Fábio atende muitos clientes neste mesmo computador. O GitHub CLI tem várias
 
 **Contas deste projeto**
 
-Os valores esperados ficam em `scripts/contas-esperadas.env`, que não guarda segredos.
+**Onde localizar a conta certa**
+
+- O GitHub usa a conta do Fábio. Para Supabase e Vercel, usar o Gmail dedicado ao Projeto Andre, registrado localmente em `CLIENTE_LOGIN_ESPERADO` de `scripts/contas-esperadas.env`. A referência para identificar esse login em outra máquina está na [conferência da conta do cliente](docs/evidencias/mcp/validacao-2026-10-11.md#conferência-no-navegador-e-repetição). A confirmação histórica do usuário da Vercel não prova quem é o proprietário do Supabase. Conferir o projeto em ambos os serviços.
+- Os destinos públicos ficam em [scripts/contas-esperadas.example](scripts/contas-esperadas.example). O arquivo local `scripts/contas-esperadas.env` é ignorado pelo Git. Se faltar, criar a partir do modelo, sem sobrescrever uma cópia existente. Guardar somente identificadores nesse arquivo. O acesso humano e as credenciais seguem a §7.1.
+- [Configuração dos dois servidores](.mcp.json) e [operação do portal](docs/validacao/operacao.md). No Codex conferir os nomes em Servidores MCP. O cadastro do servidor ou a indicação de OAuth não comprovam que a conexão responde. Os perfis fictícios da demonstração são exclusivos do portal.
 
 | Alvo | Conta ou destino deste projeto | Como confirmar | Regra |
 |---|---|---|---|
 | GitHub                             | conta `fabioalmeidadigital`, admin da organização Harmony-Digital; repositório público `Harmony-Digital/andre-calculos`, ID `1414349093` | `GH_TOKEN="$(gh auth token --user fabioalmeidadigital)" gh api user --jq .login` responde `fabioalmeidadigital`; `git remote get-url origin` aponta para o repositório; API confirma o ID | A conta ativa do `gh` é de outro cliente. Sempre usar o `GH_TOKEN` acima nos comandos `gh`. No `git push`, usar `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`, com o `GH_TOKEN` exportado. O MCP do GitHub está bloqueado aqui; não trabalhar no arquivo privado de ID `1413659875` |
-| Supabase | MCP `andre-calculos-supabase`, restrito ao projeto `qtofwbxujshroaafxowr` (conta nova do cliente) | antes do primeiro uso na sessão: `get_project_url` responde `https://qtofwbxujshroaafxowr.supabase.co` | Só este MCP. Os MCPs `supabase`, `harmony-supabase` e `supabase-leonardo` são de outras contas e estão bloqueados. DDL só por migration |
-| Vercel | MCP `andre-calculos-vercel` (conta nova do cliente); equipe esperada `Projeto Andre`, slug `projeto-andre1`, ID `team_4fdLDCsB0ROvP5ph50aFNvxm`; projeto `andre-calculos`, ID `prj_tdmzmC6utVU2fHPz0iVhroMD8NtI`; endereço temporário `https://project-rucji.vercel.app/demonstracao`, confirmado em 2026-10-11 | antes do primeiro uso na sessão: `list_teams` mostra só o time do cliente e `get_project` confirma os IDs do projeto/equipe; os valores esperados não substituem a conferência real pelo MCP | Priorizar MCP por ordem do Fábio; consentimento OAuth exige ação humana. O MCP da Vercel do claude.ai é de outra conta e está bloqueado. Produção só pela `main`. Variáveis de produção, só o Fábio altera |
+| Supabase Cloud | MCP `andre-calculos-supabase`, restrito ao [projeto qtofwbxujshroaafxowr](https://supabase.com/dashboard/project/qtofwbxujshroaafxowr) | Primeira chamada `get_project_url` deve retornar `https://qtofwbxujshroaafxowr.supabase.co`. Antes de uma migração, conferir também `list_migrations`. | Só este MCP. Os MCPs `supabase`, `harmony-supabase` e `supabase-leonardo` são de outras contas e estão bloqueados. DDL só por migration |
+| Vercel | MCP `andre-calculos-vercel`. Equipe `Projeto Andre` (`projeto-andre1`, `team_4fdLDCsB0ROvP5ph50aFNvxm`). Projeto [andre-calculos](https://vercel.com/projeto-andre1/andre-calculos) (`prj_tdmzmC6utVU2fHPz0iVhroMD8NtI`). [Entrada do portal](https://project-rucji.vercel.app/entrar). | `list_teams` deve mostrar só essa equipe. Em `get_project`, confirmar `id` e `accountId`. Antes de publicar, confirmar também `project-rucji.vercel.app` em `list_project_domains`. | Priorizar o MCP exclusivo. No consentimento, selecionar apenas esse projeto. O MCP da Vercel do claude.ai é de outra conta e está bloqueado. Produção só pela `main`. Variáveis de produção, só o Fábio altera |
 | 1Password | conta de serviço `sa-andre-calculos-agente`, cofre `proj-andre-calculos` | o preflight confere que a conta de serviço enxerga só esse cofre | Se o `op` pedir Touch ID, é a conta pessoal do Fábio: parar |
 | DNS e domínio | Registro.br, no nome do cliente (D3) | — | Nenhuma escrita sem ordem do Fábio. O MCP da Hostinger está bloqueado aqui |
 | Pagamento, WhatsApp e e-mail reais | contas do cliente | — | Só sandbox e destinatários de teste até o GATE do marco. Mensagem a pessoa real exige aprovação |
@@ -161,8 +165,9 @@ Os valores esperados ficam em `scripts/contas-esperadas.env`, que não guarda se
    - os comandos que revelariam segredos (§7.1).
 
    Não contornar o bloqueio com outro cliente, outro nome de servidor ou chamada direta à API.
-4. **Se um MCP deste projeto não estiver conectado, ou estiver na conta errada,** o Fábio refaz a conexão pelo `/mcp` do Claude Code. No login do navegador ele usa a conta nova do cliente (janela anônima ou perfil separado evita cair na conta de outro cliente). O agente não faz login no lugar dele.
-5. **Valor novo confirmado** (time da Vercel, nome do projeto, domínio): registrar em `scripts/contas-esperadas.env` e nesta tabela, na mesma entrega.
+4. Se as ferramentas não aparecerem no chat, conferir o cadastro e o destino do servidor dedicado no Codex. O App Server oficial do Codex pode testar a mesma conexão em contexto temporário e isolado, sem iniciar turno de modelo. Se o login vencer, renovar somente o servidor afetado com `codex mcp login andre-calculos-supabase` ou `codex mcp login andre-calculos-vercel` (no Claude Code, `/mcp`). Fábio faz o login e o consentimento no perfil do cliente. Nunca pedir o link de retorno, senha ou token. Repetir a leitura do destino após a autorização.
+5. Registrar mudanças confirmadas de destinos públicos nesta tabela, no modelo versionado e na cópia local. Manter o histórico das verificações em `plan.md`.
+6. O vínculo de implantação automática do [repositório](https://github.com/Harmony-Digital/andre-calculos) é uma verificação separada. Na [configuração Git da Vercel](https://vercel.com/projeto-andre1/andre-calculos/settings/git), conferir o repositório e a branch de produção antes de contar com um deploy por push. Instalação do aplicativo da Vercel na organização é atribuição do Fábio (M1.50). Conferir autorização para a versão atual antes de publicar.
 
 Se uma proteção automática da sessão recusar uma ação, não contornar: parar e perguntar.
 
@@ -264,7 +269,8 @@ O projeto é gerido no Hub (`https://hub.harmonydigital.com.br`). O `plan.md` se
 | `app/.env.tpl` (a criar no M1) | referências `op://` para os segredos do cofre, sem valores |
 | `scripts/configurar-1password.sh` | cria o cofre e a conta de serviço do agente e testa o acesso. Roda com a conta do Fábio (Touch ID); o agente não roda sem pedido dele |
 | `scripts/preflight.sh` | conferência de contas no início de toda sessão (hook) ou à mão |
-| `scripts/contas-esperadas.env` | contas, repositório, projeto do Supabase e time da Vercel esperados; sem segredos |
+| `scripts/contas-esperadas.example` | modelo versionado com os identificadores públicos esperados pelo preflight |
+| `scripts/contas-esperadas.env` | cópia local ignorada pelo Git com os destinos do projeto e o login de referência do cliente. Sem segredos |
 | `.mcp.json` | MCPs deste projeto: `andre-calculos-supabase` (restrito ao projeto `qtofwbxujshroaafxowr`) e `andre-calculos-vercel` |
 | `.claude/settings.json` | regras versionadas: MCPs de outras contas e comandos que revelam segredos bloqueados; hook do preflight |
 | `.claude/settings.local.json` | aprovação local dos MCPs do projeto (fora do git) |

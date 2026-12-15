@@ -1,14 +1,18 @@
 # Contas e destinos esperados deste projeto (AGENTS.md §7).
 # Não são segredos: são nomes e identificadores para conferir que a sessão
 # está ligada às contas certas. O scripts/preflight.sh compara com isto no início de toda sessão.
-# Campo vazio = ainda não conhecido; preencher assim que o valor for confirmado.
+# Campos em branco são locais ou aguardam confirmação. Nunca inferir vínculo Git.
 
 PROJETO="andre-calculos"
+# Identificação para o consentimento humano no Supabase e na Vercel (AGENTS.md §7).
+# Preencher só na cópia local. Nunca guardar senha, token ou chave aqui.
+CLIENTE_LOGIN_ESPERADO=""
 
 # GitHub: repositório na organização Harmony-Digital, operado com a conta do Fábio
 # (criado em 2026-10-10 na conta pessoal e transferido para a organização no mesmo dia)
 GITHUB_USUARIO="fabioalmeidadigital"
 GITHUB_REPO="Harmony-Digital/andre-calculos"
+GITHUB_REPO_ID="1414349093"
 
 # 1Password: cofre do projeto e item das Chaves do macOS com o token da conta de serviço
 OP_COFRE="proj-andre-calculos"
@@ -24,14 +28,14 @@ SUPABASE_PROJECT_REF="qtofwbxujshroaafxowr"    # informado pelo Fábio em 2026-1
 
 # Vercel: conta nova do cliente
 VERCEL_TEAM="projeto-andre1" # equipe Projeto Andre, registrada no plan.md
-VERCEL_PROJETO=""          # nome do projeto na Vercel
-# Preencher depois da conferência do projeto em M1.50; nenhum ID presumido.
-VERCEL_TEAM_ID=""
-VERCEL_PROJECT_ID=""
+VERCEL_PROJETO="andre-calculos"
+VERCEL_TEAM_ID="team_4fdLDCsB0ROvP5ph50aFNvxm"
+VERCEL_PROJECT_ID="prj_tdmzmC6utVU2fHPz0iVhroMD8NtI"
+VERCEL_DEMO_URL="https://project-rucji.vercel.app/entrar"
 VERCEL_USUARIO=""          # username devolvido por whoami com token do cliente
 VERCEL_REPOSITORIO=""      # vínculo conferido na Vercel: Harmony-Digital/andre-calculos
 VERCEL_PRODUCTION_BRANCH="" # branch conferida na Vercel: main
-APP_ORIGIN_PRODUCAO=""     # origem HTTPS aprovada, sem path/query
+APP_ORIGIN_PRODUCAO="https://project-rucji.vercel.app"
 APP_ORIGIN_PREVIEW=""      # origem própria de preview, sem path/query
 SUPABASE_PREVIEW_PROJECT_REF="" # banco de dados fictícios; nunca o projeto de produção
 # Fábio confirma D14 e sua conta pessoal; o agente não consulta estes cofres.
