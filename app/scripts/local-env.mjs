@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { homedir } from "node:os";
+import { checkColimaPorts, projectDockerEnvironment } from "./local-docker.mjs";
 import { createHash, randomBytes } from "node:crypto";
 
 export const projectRoot = resolve(
@@ -10,10 +10,8 @@ export const projectRoot = resolve(
 );
 
 export function localEnvironment() {
-  const dockerHost =
-    process.platform === "darwin"
-      ? `unix://${homedir()}/.colima/andre-calculos/docker.sock`
-      : "unix:///var/run/docker.sock";
+  const env = projectDockerEnvironment();
+  if (process.platform === "darwin") checkColimaPorts(false);
   let state;
   try {
     state = JSON.parse(
@@ -21,7 +19,7 @@ export function localEnvironment() {
         "supabase",
         ["status", "--workdir", projectRoot, "--output", "json"],
         {
-          env: { ...process.env, DOCKER_HOST: dockerHost },
+          env,
           stdio: ["ignore", "pipe", "pipe"],
           encoding: "utf8",
         },
@@ -42,8 +40,7 @@ export function localEnvironment() {
     );
   }
   return {
-    ...process.env,
-    DOCKER_HOST: dockerHost,
+    ...env,
     NEXT_PUBLIC_SUPABASE_URL: state.API_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: state.ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: state.SERVICE_ROLE_KEY,
