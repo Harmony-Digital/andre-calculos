@@ -14,11 +14,12 @@ O André é contador com CRC e faz cálculos judiciais, principalmente trabalhis
 
 Numa segunda fase, a IA lê o processo e prepara o trabalho para o André só validar e assinar. A construção é da Harmony Digital Hub (Fábio).
 
-### Retomada da primeira avaliação
+### Retomada por módulo
 
-Em 15/12/2026, a primeira rodada solicitada pelo André foi publicada para demonstração com dados fictícios. O guia e os vídeos foram preparados para o Fábio. **A próxima decisão do produto depende da devolutiva do André.** A execução 91 da `main` deixou uma pendência técnica em preferências de notificações (M2.35i). O [estado atual](plan.md#onde-estamos) prevalece sobre este resumo datado.
+Fábio pediu em 15/12/2026 o fechamento dos módulos em sequência. A entrega publicada para avaliação usa dados fictícios. Aguardamos o retorno do André sobre a primeira rodada. O [estado atual](plan.md#onde-estamos) prevalece sobre este resumo datado.
 
-- Comece pelo [checklist da avaliação](plan.md#primeira-avaliação-do-protótipo), pela [pendência do CI](plan.md#qualidade-e-publicação) e pela [ordem de execução](plan.md#ordem-de-execução-m1-m2-e-preparo-local-do-m3). Consulte o histórico de outubro apenas para recuperar evidências.
+- Comece pelo [fechamento do M1](plan.md#fechamento-do-m1) e pela [ordem de execução](plan.md#ordem-de-execução-m1-m2-e-preparo-local-do-m3). Confira a branch `codex/fechamento-m1`. Registre os critérios atendidos, os bloqueios e a aprovação humana antes de passar ao módulo seguinte.
+- O [teste de preferências](plan.md#m235i-preferências-no-computador-após-o-pr-72) afeta o CI exigido no M1. A correção local deve ser verificada na revisão enviada. No Mac, use o perfil Colima do projeto e os [comandos de desenvolvimento](README.md#supabase-local). Nunca interrompa serviços de outro cliente para liberar portas.
 - Para apresentar, siga o [roteiro dos dois perfis](docs/validacao/primeira-avaliacao.md). Na [entrada do portal](https://project-rucji.vercel.app/entrar), use **Sair** para trocar de perfil. Qualquer visitante pode entrar como André e ver as páginas desse perfil. Use somente exemplos fictícios.
 - A [operação da demonstração](docs/validacao/operacao.md) separa a base local da hospedada. Retomar uma sessão não exige nova instalação, recuperação de senhas, carga de exemplos, publicação ou repetição da suíte completa.
 - Mantenha o checklist, as evidências e as pendências em `plan.md`. Atualize os resumos de retomada em conjunto quando a etapa mudar. Os documentos de entrada do projeto são `AGENTS.md`, `CLAUDE.md` e `plan.md`.
@@ -102,11 +103,11 @@ Detalhes, versões e justificativas no `PRD.md` §11.
 |---|---|
 | Aplicação | Next.js 16.4, React 19.3, TypeScript, Tailwind v4, shadcn/ui, lucide-react, Zod 4 |
 | Banco, login e arquivos | Supabase Cloud na conta do cliente: projeto `qtofwbxujshroaafxowr`, região São Paulo (PostgreSQL, Auth, Storage). Só o servidor acessa o banco, pelo pooler do Supabase, com um papel sem BYPASSRLS |
-| Jobs | Vercel Cron e uma fila de envios no banco (tabela `outbox`). Os jobs longos de IA são decididos no M4 |
+| Jobs | Vercel Cron e fila transacional `public.notifications`. A simulação local só usa o banco isolado de testes. Os jobs de IA são decididos no M4 |
 | Integrações | Resend (e-mail, conta do cliente); WhatsApp (D7, API oficial recomendada). No M3: Asaas (pagamento, D9), GA4 e DataJud |
 | Segredos | 1Password: cofre `proj-andre-calculos`, CLI `op` e contas de serviço só de leitura (§7.1) |
 | IA (M4) | Claude API, `claude-opus-5-5`, via `@anthropic-ai/sdk` |
-| Qualidade | Vitest, Playwright com axe, ESLint e Prettier. `npm run check` roda tudo |
+| Qualidade | `npm run check` valida formatação, lint, tipos, Vitest, scripts e build. Testes de banco e Playwright com axe rodam separadamente. |
 | Entrega | Vercel na conta do cliente: preview a cada PR, produção pela `main`, funções na região São Paulo (gru1). O GitHub Actions roda o `npm run check` |
 
 Estrutura planejada do repositório:
@@ -150,15 +151,16 @@ O Fábio atende muitos clientes neste mesmo computador. O GitHub CLI tem várias
 
 **Onde localizar a conta certa**
 
-- O GitHub usa a conta do Fábio. Para Supabase e Vercel, usar o Gmail dedicado ao Projeto Andre, registrado localmente em `CLIENTE_LOGIN_ESPERADO` de `scripts/contas-esperadas.env`. A referência para identificar esse login em outra máquina está na [conferência da conta do cliente](docs/evidencias/mcp/validacao-2026-10-11.md#conferência-no-navegador-e-repetição). A confirmação histórica do usuário da Vercel não prova quem é o proprietário do Supabase. Conferir o projeto em ambos os serviços.
+- O GitHub usa a conta do Fábio. Para Supabase e Vercel, usar o Gmail dedicado ao Projeto Andre, registrado localmente em `CLIENTE_LOGIN_ESPERADO` de `scripts/contas-esperadas.env`. A referência para identificar esse login em outra máquina está na [conferência da conta do cliente](docs/evidencias/mcp/validacao-2026-10-11.md#conferência-no-navegador-e-repetição). Fábio confirmou o uso de e-mail dedicado nos dois serviços. Conferir a identidade dos projetos no início de cada sessão.
 - Os destinos públicos ficam em [scripts/contas-esperadas.example](scripts/contas-esperadas.example). O arquivo local `scripts/contas-esperadas.env` é ignorado pelo Git. Se faltar, criar a partir do modelo, sem sobrescrever uma cópia existente. Guardar somente identificadores nesse arquivo. O acesso humano e as credenciais seguem a §7.1.
-- [Configuração dos dois servidores](.mcp.json) e [operação do portal](docs/validacao/operacao.md). No Codex conferir os nomes em Servidores MCP. O cadastro do servidor ou a indicação de OAuth não comprovam que a conexão responde. Os perfis fictícios da demonstração são exclusivos do portal.
+- [Configuração dos servidores](.mcp.json) e [operação do portal](docs/validacao/operacao.md). No Codex conferir os nomes em Servidores MCP. O cadastro do servidor ou a indicação de OAuth não comprovam que a conexão responde. Os perfis fictícios da demonstração são exclusivos do portal.
 
 | Alvo | Conta ou destino deste projeto | Como confirmar | Regra |
 |---|---|---|---|
 | GitHub                             | conta `fabioalmeidadigital`, admin da organização Harmony-Digital; repositório público `Harmony-Digital/andre-calculos`, ID `1414349093` | `GH_TOKEN="$(gh auth token --user fabioalmeidadigital)" gh api user --jq .login` responde `fabioalmeidadigital`; `git remote get-url origin` aponta para o repositório; API confirma o ID | A conta ativa do `gh` é de outro cliente. Sempre usar o `GH_TOKEN` acima nos comandos `gh`. No `git push`, usar `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`, com o `GH_TOKEN` exportado. O MCP do GitHub está bloqueado aqui; não trabalhar no arquivo privado de ID `1413659875` |
 | Supabase Cloud | MCP `andre-calculos-supabase`, restrito ao [projeto qtofwbxujshroaafxowr](https://supabase.com/dashboard/project/qtofwbxujshroaafxowr) | Primeira chamada `get_project_url` deve retornar `https://qtofwbxujshroaafxowr.supabase.co`. Antes de uma migração, conferir também `list_migrations`. | Só este MCP. Os MCPs `supabase`, `harmony-supabase` e `supabase-leonardo` são de outras contas e estão bloqueados. DDL só por migration |
 | Vercel | MCP `andre-calculos-vercel`. Equipe `Projeto Andre` (`projeto-andre1`, `team_4fdLDCsB0ROvP5ph50aFNvxm`). Projeto [andre-calculos](https://vercel.com/projeto-andre1/andre-calculos) (`prj_tdmzmC6utVU2fHPz0iVhroMD8NtI`). [Entrada do portal](https://project-rucji.vercel.app/entrar). | `list_teams` deve mostrar só essa equipe. Em `get_project`, confirmar `id` e `accountId`. Antes de publicar, confirmar também `project-rucji.vercel.app` em `list_project_domains`. | Priorizar o MCP exclusivo. No consentimento, selecionar apenas esse projeto. O MCP da Vercel do claude.ai é de outra conta e está bloqueado. Produção só pela `main`. Variáveis de produção, só o Fábio altera |
+| Hub da Harmony | [Gestão interna](https://hub.harmonydigital.com.br), servidor `hub` | Primeira chamada `hub_whoami` para confirmar o projeto e o escopo do agente | Até confirmar o vínculo, continuar pelo `plan.md` e preservar os códigos existentes. Ver §10. |
 | 1Password | conta de serviço `sa-andre-calculos-agente`, cofre `proj-andre-calculos` | o preflight confere que a conta de serviço enxerga só esse cofre | Se o `op` pedir Touch ID, é a conta pessoal do Fábio: parar |
 | ElevenLabs | MCP `andre-calculos-elevenlabs` no Codex, endereço `https://api.elevenlabs.io/v1/mcp` | Conferir o destino e consultar as vozes sem gerar áudio. A autorização original foi feita pelo Fábio para o vídeo da avaliação. | Usar somente para mídia solicitada. Reutilizar os arquivos já entregues. Uma nova geração consome créditos. Não enviar documentos, gravações de reunião ou dados de processos ao serviço. |
 | DNS e domínio | Registro.br, no nome do cliente (D3) | — | Nenhuma escrita sem ordem do Fábio. O MCP da Hostinger está bloqueado aqui |
@@ -190,7 +192,7 @@ Padrão da Harmony a partir de 2026-10-10: cada projeto tem seu próprio cofre n
 | Cofre deste projeto | `proj-andre-calculos`. Mesmo nome do repositório e do schema. Não muda quando sair a marca nova |
 | Itens do cofre | um item por serviço (Supabase, Vercel, Resend, WhatsApp, Asaas, Anthropic, Hub…). Os campos usam o nome da variável de ambiente (ex.: `RESEND_API_KEY`). A lista está no `PRD.md` §11.7 |
 | Logins das contas do cliente e chaves de produção | **não** ficam no cofre que os agentes leem. Ficam num cofre só de pessoas (D14) |
-| Referências no código | `app/.env.tpl`, versionado. Contém só referências no formato `op://proj-andre-calculos/<Item>/<CAMPO>`, nunca valores |
+| Referências no código | `app/.env.tpl`, versionado. Origem pública local e referências `op://proj-andre-calculos/<Item>/<CAMPO>`. Nunca gravar valores secretos |
 
 **Contas de serviço** (criadas pelo Fábio, com acesso definido na criação)
 
@@ -263,7 +265,7 @@ O projeto é gerido no Hub (`https://hub.harmonydigital.com.br`). O `plan.md` se
    - escrever texto para o cliente.
 
    Nesses casos, o caminho é `hub_request_approval`.
-5. **Conexão:** a chave do agente fica no cofre do projeto (item "Hub") e chega ao Claude Code como `HUB_API_KEY`. Ela nunca entra no `.mcp.json`. A primeira chamada é sempre `hub_whoami`.
+5. **Conexão:** a chave do agente fica no cofre do projeto (item "Hub") e chega ao Claude Code como `HUB_API_KEY`. Ela nunca entra no `.mcp.json`. O cliente pode ser iniciado com `bash scripts/com-segredos.sh --hub claude` após M1.60. A primeira chamada é sempre `hub_whoami`. Confirme o projeto e os escopos antes de sincronizar.
 
 ## 11. Arquivos do projeto
 
@@ -274,7 +276,7 @@ O projeto é gerido no Hub (`https://hub.harmonydigital.com.br`). O `plan.md` se
 | `docs/transcricao-reuniao-2026-10-10.md` | reunião de descoberta (2026-10-10), sigilosa e somente local; nunca adicionar ao Git |
 | `docs/pesquisa/reports/Concorrentes cálculos judiciais advogados.md` | pesquisa de concorrentes e recomendações |
 | `docs/pesquisa/research_notes/` | notas das pesquisas |
-| `app/.env.tpl` | referências `op://` para os segredos do cofre, sem valores |
+| `app/.env.tpl` | origem local e referências das credenciais de desenvolvimento, sem segredos |
 | `docs/validacao/primeira-avaliacao.md` | roteiro do advogado e do André, exemplos e diferenças entre os ambientes |
 | `docs/validacao/operacao.md` | destinos da demonstração, limites de acesso e operação da versão hospedada |
 | `Ajustes Andre 01/` e `.data/ajustes-andre-01/` | insumos, apresentações e evidências privadas, ignorados pelo Git. Em outro computador, podem estar ausentes |
@@ -282,7 +284,7 @@ O projeto é gerido no Hub (`https://hub.harmonydigital.com.br`). O `plan.md` se
 | `scripts/preflight.sh` | conferência de contas no início de toda sessão (hook) ou à mão |
 | `scripts/contas-esperadas.example` | modelo versionado com os identificadores públicos esperados pelo preflight |
 | `scripts/contas-esperadas.env` | cópia local ignorada pelo Git com os destinos do projeto e o login de referência do cliente. Sem segredos |
-| `.mcp.json` | MCPs deste projeto: `andre-calculos-supabase` (restrito ao projeto `qtofwbxujshroaafxowr`) e `andre-calculos-vercel` |
+| `.mcp.json` | servidores exclusivos `andre-calculos-supabase` (projeto `qtofwbxujshroaafxowr`) e `andre-calculos-vercel`, além do `hub` da Harmony por referência de ambiente |
 | `.claude/settings.json` | regras versionadas: MCPs de outras contas e comandos que revelam segredos bloqueados; hook do preflight |
 | `.claude/settings.local.json` | aprovação local dos MCPs do projeto (fora do git) |
 | `PROJETO DO ANDRE THE ONE.m4a` | áudio original; não vai para o git |

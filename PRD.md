@@ -474,21 +474,21 @@ O produto vai ser entregue ao André. Por isso a infraestrutura fica em contas c
 
 | Camada | Ferramenta | Status | Observação |
 |---|---|---|---|
-| Banco | Supabase Cloud, conta do cliente, projeto `qtofwbxujshroaafxowr` (PostgreSQL) | decidido (D1) | região São Paulo e plano Pro recomendados. O plano grátis pausa projetos parados e limita arquivos a 50 MB; o Pro tem backup diário e arquivos grandes (conferir os limites atuais) |
+| Banco | Supabase Cloud do cliente, projeto `qtofwbxujshroaafxowr` (PostgreSQL) | decidido (D1) | São Paulo (`sa-east-1`) confirmada em 15/12/2026 pelo atributo de região de PostgreSQL, Auth e Storage. Pro previsto para uso comercial. Plano contratado a confirmar em M1.05. |
 | Autenticação | Supabase Auth (e-mail e senha, link de acesso) | padrão | a chave pública só serve ao login |
-| Arquivos | Supabase Storage: buckets privados e upload retomável (TUS) | recomendado | limite de tamanho por arquivo ajustado no painel (plano Pro) |
+| Arquivos | Supabase Storage com buckets privados e envio retomável (TUS) | implementado localmente | Em 15/12, `processos` permite até 500.000.000 bytes por objeto e `andre-validacao-dezembro` até 3.000.000. Conferir o teto global e a retomada hospedada antes do aceite do M1. |
 | Acesso ao banco | só no servidor, pelo pooler do Supabase (Supavisor), com papel da aplicação sem BYPASSRLS | padrão (Hub) | validar no M1; alternativa: `supabase-js` no servidor com a sessão do usuário (RLS aplicada) |
 | Migrations | SQL versionado em `supabase/migrations/`, aplicado pelo MCP `andre-calculos-supabase` ou pela Supabase CLI | padrão | depois de cada uma, rodar os advisors |
-| Backups | banco: backup diário do Supabase Pro (PITR opcional). Arquivos: cópia periódica para fora do Supabase, na conta do cliente (por exemplo, Cloudflare R2) | recomendado | confirmar na documentação se o backup do Supabase cobre os arquivos do Storage |
+| Backups | Backup diário do banco no Supabase e cópia independente dos objetos do Storage (M3.22) | recomendado | Confirmar a última execução no painel conforme o [manual de recuperação](docs/operacao.md). |
 | Desenvolvimento local | Supabase CLI (Docker) com dados fictícios | recomendado | alternativa: o padrão do Hub (PGlite e login de teste) se não houver Docker |
 
 ### 11.3 Infraestrutura e entrega
 
 | Item | Ferramenta | Status |
 |---|---|---|
-| Hospedagem | Vercel na conta do cliente, plano **Pro** (o Hobby é só para uso pessoal não comercial); funções na região São Paulo (`gru1`) | decidido (D2) |
-| Repositório | GitHub `Harmony-Digital/andre-calculos`, privado | decidido (D15) |
-| CI/CD | Vercel: preview a cada PR, produção pela `main`. GitHub Actions roda o `npm run check` | padrão |
+| Hospedagem | Vercel do cliente, funções em São Paulo (`gru1`) e Pro previsto para a operação comercial | Região confirmada em 15/12/2026. O MCP indicou a necessidade de upgrade para lançamentos graduais. Confirmar o plano contratado em M1.05. |
+| Repositório | GitHub público `Harmony-Digital/andre-calculos`, ID `1414349093`, com `main` protegida | decidido (D15) |
+| CI/CD | GitHub Actions valida qualidade e e2e. Produção pela `main` e prévia por PR quando o vínculo Git da Vercel estiver confirmado. A publicação autorizada por pacote inclui a revisão da fonte em `/api/health`. | alvo de M1.50 |
 | Domínio e DNS | Registro.br, no CPF do André ou CNPJ da nova empresa; DNS no próprio Registro.br (ou Cloudflare, na conta do cliente) | decisão D3 |
 | Segredos | 1Password (cofres da Harmony): desenvolvimento com `op run`; produção nas variáveis de ambiente da Vercel, cadastradas pelo Fábio | padrão |
 | Monitoramento | logs e observabilidade da Vercel, `/api/health` com o SHA, alerta de erro por e-mail | recomendado |
@@ -563,7 +563,7 @@ Em cada cofre há um item por serviço, com campos no nome da variável. O repos
 
 | Variável | Item no cofre | Para quê |
 |---|---|---|
-| `APP_BASE_URL` | App | endereço público do app (não é segredo, mas fica junto) |
+| `APP_BASE_URL` | App | endereço público de cada ambiente. No desenvolvimento local usa `http://127.0.0.1:3000`. |
 | `DATABASE_URL` | Supabase | conexão do servidor com o banco, pelo pooler |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase | só para o login |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase | só no servidor, para o Storage e URLs assinadas |
