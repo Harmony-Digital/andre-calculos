@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   includeDeploymentFile,
   deploymentRequest,
@@ -38,5 +40,34 @@ test("recusa fonte indefinida e conteúdo fora da aplicação", () => {
   assert.throws(() => deploymentRequest("main", []));
   assert.throws(() =>
     deploymentRequest("a".repeat(40), [{ file: ".env.local", data: "x" }]),
+  );
+});
+test("identifica a revisão no pacote e calcula o hash dos bytes finais", () => {
+  const source = "bc".repeat(20);
+  const original = readFileSync(
+    new URL("../app/src/lib/deployment-revision.ts", import.meta.url),
+    "utf8",
+  );
+  const files = [
+    {
+      file: "src/lib/deployment-revision.ts",
+      data: Buffer.from(original).toString("base64"),
+      encoding: "base64",
+    },
+    { file: "src/app/page.tsx", data: "b2s=", encoding: "base64" },
+  ];
+  const { requestBody } = deploymentRequest(source, files);
+  assert.equal(Buffer.from(files[0].data, "base64").toString(), original);
+  assert.equal(
+    Buffer.from(requestBody.files[0].data, "base64").toString(),
+    original.replace('""', `"${source}"`),
+  );
+  assert.deepEqual(requestBody.files[1], files[1]);
+  assert.throws(() => deploymentRequest(source, requestBody.files), /marcador/);
+  assert.equal(
+    requestBody.meta.validation_artifact_sha256,
+    createHash("sha256")
+      .update(JSON.stringify(requestBody.files))
+      .digest("hex"),
   );
 });

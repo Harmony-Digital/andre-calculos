@@ -23,6 +23,8 @@ bash scripts/dev-env.sh ../app/node_modules/.bin/tsx ../scripts/seed-dev.ts
 bash scripts/dev-env.sh npm run dev -- --hostname 127.0.0.1
 ```
 
+No Mac, os scripts confirmam que as portas da API, do banco e do Mailpit pertencem ao perfil do projeto antes de usar as credenciais. Se uma porta estiver ocupada por outro perfil, preserve esse serviço. Não use o seed em um ambiente de destino incerto.
+
 Abra <http://127.0.0.1:3000>. O wrapper passa as chaves locais somente ao processo: não cria `.env.local` nem imprime valores. O seed cria cliente A, cliente B, calculista e admin `@exemplo.com`, com senha aleatória em memória; não fornece senhas fixas de teste.
 
 ```sh
@@ -66,9 +68,21 @@ O aceite registra uma intenção de geração e congela os dados do contrato. O 
 
 A seleção local usa dias úteis para avisos de um/dois dias e gera um aviso de atraso por prazo interno. Janela de 07h até antes de 21h independente dos horários pontuais, recibos privados e cancelamento de pendentes evitam duplicação e avisos obsoletos. O endpoint exige Bearer; calendário provisório bloqueia execução em nuvem. Regras e ativação em `docs/lembretes-de-prazo.md`.
 
+### Fila local de notificações
+
+`GET /api/cron/notifications` exige autorização Bearer com o segredo efêmero de `dev-env.sh` e ignora a fila hospedada. A origem deve ser local na porta 3000, com `ANDRE_LOCAL_TESTS=1` e a API do Supabase local em `127.0.0.1:54321`. O servidor simula até dez notificações por canal e retorna contagens. A identificação da execução se repete por canal em uma janela de cinco minutos. Uma execução incerta interrompe o lote. O agendamento na Vercel e o envio a destinatários reais dependem de M1.51c.
+
+### Conferência de versão
+
+`GET /api/health` usa o SHA do pacote preparado por `scripts/preparar-pacote-vercel.mjs` ou o SHA do Git fornecido pela Vercel. O gerador insere a revisão apenas na cópia do módulo de versão e calcula o manifesto depois. A resposta local usa `local`. O valor `unavailable` na hospedagem exige conferir a fonte antes do aceite. Verifique SHA, região e domínio após cada publicação autorizada.
+
 ### Cofre de desenvolvimento
 
 `bash scripts/com-segredos.sh npm run dev` usa as referências de `app/.env.tpl`, exige a conta de serviço com acesso exclusivamente a `proj-andre-calculos` e mantém a saída mascarada pelo 1Password. O Fábio cadastra os itens ausentes. As variáveis de produção estão documentadas em `docs/variaveis-producao.md`.
+
+Use `bash scripts/com-segredos.sh --inventario` para conferir a existência dos itens esperados pelo nome. A saída omite campos, identificadores e outros títulos. Cada nome precisa corresponder a um único item. O inventário não comprova que os campos são válidos.
+
+Para gestão interna, após o cadastro do projeto no Hub, use `bash scripts/com-segredos.sh --hub claude` e confira `hub_whoami` como primeira chamada. O Hub recebe sua chave por referência. O aplicativo não recebe a variável do Hub nem o token da conta de serviço.
 
 ## Estrutura
 

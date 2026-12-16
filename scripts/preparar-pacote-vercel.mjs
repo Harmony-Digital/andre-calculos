@@ -9,6 +9,19 @@ const project = {
   teamId: "team_4fdLDCsB0ROvP5ph50aFNvxm",
   projectId: "prj_tdmzmC6utVU2fHPz0iVhroMD8NtI",
 };
+const revisionPath = "src/lib/deployment-revision.ts";
+const placeholder = 'export const packagedRevision: string = "";';
+function stampRevision(file, source) {
+  if (file.file !== revisionPath) return file;
+  const text = Buffer.from(file.data, "base64").toString("utf8");
+  if (file.encoding !== "base64" || text.split(placeholder).length !== 2)
+    throw new Error("O módulo de revisão deve ter um único marcador vazio.");
+  const stamped = text.replace(
+    placeholder,
+    placeholder.replace('""', `"${source}"`),
+  );
+  return { ...file, data: Buffer.from(stamped).toString("base64") };
+}
 export function includeDeploymentFile(path) {
   if (
     !path.startsWith("app/") ||
@@ -38,14 +51,17 @@ export function deploymentRequest(source, files) {
     files.some((f) => !includeDeploymentFile("app/" + f.file))
   )
     throw new Error("Fonte ou arquivo fora do pacote permitido.");
-  const hash = createHash("sha256").update(JSON.stringify(files)).digest("hex");
+  const stamped = files.map((file) => stampRevision(file, source));
+  const hash = createHash("sha256")
+    .update(JSON.stringify(stamped))
+    .digest("hex");
   return {
     teamId: project.teamId,
     requestBody: {
       name: project.name,
       project: project.projectId,
       target: "production",
-      files,
+      files: stamped,
       meta: { validation_source_sha: source, validation_artifact_sha256: hash },
       projectSettings: { serverlessFunctionRegion: "gru1" },
     },
@@ -73,8 +89,7 @@ function main() {
     .toString()
     .split("\0")
     .filter(Boolean);
-  const files = [],
-    manifest = [];
+  const files = [];
   for (const entry of entries) {
     const match = /^(\d+) blob ([a-f0-9]{40})\t(.+)$/.exec(entry);
     if (!match || !includeDeploymentFile(match[3])) continue;
@@ -83,13 +98,16 @@ function main() {
     const bytes = git("cat-file", "blob", match[2]),
       file = match[3].slice(4);
     files.push({ file, data: bytes.toString("base64"), encoding: "base64" });
-    manifest.push({
+  }
+  const request = deploymentRequest(source, files);
+  const manifest = request.requestBody.files.map(({ file, data }) => {
+    const bytes = Buffer.from(data, "base64");
+    return {
       file,
       bytes: bytes.length,
       sha256: createHash("sha256").update(bytes).digest("hex"),
-    });
-  }
-  const request = deploymentRequest(source, files);
+    };
+  });
   mkdirSync(output, { recursive: true });
   writeFileSync(
     resolve(output, "deployment-mcp.json"),

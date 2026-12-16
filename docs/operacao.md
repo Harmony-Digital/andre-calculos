@@ -26,7 +26,14 @@ A aplicação usa a Vercel da equipe `Projeto Andre`, slug `projeto-andre1`, ID 
 3. Registrar no plano apenas referência do projeto, modalidade, datas, resultado e responsável. Guardar capturas somente se não exibirem dados ou segredos.
 4. Se a lista estiver vazia, houver falha ou a cobertura não atender à necessidade aprovada, registrar a ocorrência e encaminhar ao Fábio; não contratar adicional nem mudar a retenção automaticamente.
 
-A documentação informa backup diário para planos pagos e sete dias de acesso aos backups diários no Pro. PITR tem contratação própria e substitui os backups diários. Conferir a modalidade efetiva em vez de presumir ambas. O backup do banco contém metadados do Storage, não os bytes dos arquivos. [Fonte oficial: Database Backups](https://supabase.com/docs/guides/platform/backups).
+O [Supabase](https://supabase.com/docs/guides/platform/backups) inclui cópias diárias gerenciadas nos planos Pro, Team e Enterprise. A modalidade PITR substitui a rotina diária quando contratada. Para Free, a orientação do provedor é exportar os dados periodicamente. A existência do esquema em Git ou a carga de demonstração não permitem reconstruir as mudanças de cada usuário.
+
+### Se a origem estiver no Free
+
+1. Propor a Fábio o intervalo diário, o operador responsável, a retenção, a rotina de alerta e o destino privado criptografado. Antes da adoção, aprovar a alternativa ao backup do painel e verificar quais dados e serviços ficarão fora da exportação.
+2. Preservar a separação das contas. Usar o método lógico autorizado para a origem e um destino isolado. O agente não usa a sessão da CLI do Supabase de outros clientes. Não guardar exportações no projeto, em artefatos públicos do GitHub ou em mensagens.
+3. Conferir o resultado de cada execução pelo horário do ponto de recuperação e pela integridade da cópia. Se falhar, acionar o responsável. Verificar em ensaio autorizado a recuperação de um pedido fictício, sua linha do tempo e a restrição de acesso entre dois perfis.
+4. Manter controles próprios para arquivos do Storage. Restaurar metadados do banco não recupera os bytes dos anexos. Registrar separadamente a prova da cópia e a da restauração conforme a seção final.
 
 ## Preparar o ensaio
 

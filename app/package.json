@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare:auth-emails": "tsx --tsconfig tsconfig.json scripts/prepare-auth-templates.ts",
-    "test:scripts": "bash -n ../scripts/sincronizar-vercel.sh && prettier --check ../scripts/sincronizar-vercel.mjs ../scripts/sincronizar-vercel.test.mjs && node --test ../scripts/sincronizar-vercel.test.mjs && prettier --check ../scripts/inventariar-build.mjs ../scripts/inventariar-build.test.mjs && node --test ../scripts/inventariar-build.test.mjs",
+    "test:scripts": "bash -n ../scripts/sincronizar-vercel.sh && prettier --check ../scripts/sincronizar-vercel.mjs ../scripts/sincronizar-vercel.test.mjs && node --test ../scripts/sincronizar-vercel.test.mjs && prettier --check ../scripts/inventariar-build.mjs ../scripts/inventariar-build.test.mjs && node --test ../scripts/inventariar-build.test.mjs && bash -n ../scripts/com-segredos.sh && prettier --check ../scripts/preparar-pacote-vercel.mjs ../scripts/preparar-pacote-vercel.test.mjs ../scripts/local-docker.test.mjs ../scripts/com-segredos.test.mjs && node --test ../scripts/preparar-pacote-vercel.test.mjs ../scripts/local-docker.test.mjs ../scripts/com-segredos.test.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run test:scripts && npm run build",
     "test:rls": "vitest run --config vitest.rls.config.mts"
   },

@@ -97,7 +97,7 @@ async function protectedResult<T>(
   }
 }
 
-/** Sem endpoint ou transporte. Credenciais/clientes de outros destinos não entram. */
+/** O banco de simulação continua restrito ao ambiente local, inclusive pelo cron. */
 export function createLocalNotificationStore() {
   if (
     process.env.ANDRE_LOCAL_TESTS !== "1" ||

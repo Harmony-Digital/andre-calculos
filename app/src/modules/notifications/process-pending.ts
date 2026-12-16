@@ -19,7 +19,7 @@ export type LocalNotificationSummary = Counts & {
   paused: boolean;
 };
 
-/** Só o transporte fictício integrado. Sem callback/adaptador externo ou rota. */
+/** O transporte fictício só opera com o banco isolado de testes. */
 export async function processPending(
   input: LocalNotificationRunInput & { mode?: "simulation" },
 ): Promise<LocalNotificationSummary> {

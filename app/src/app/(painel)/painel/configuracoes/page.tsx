@@ -9,9 +9,8 @@ import {
 import { priceParameterSchema } from "@/modules/settings/forms";
 import { randomUUID } from "node:crypto";
 import { DeliveryPolicyForm } from "@/components/delivery-policy-form";
-import { NotificationPreferenceForm } from "@/components/notification-preferences";
+import { NotificationPreferences } from "@/components/notification-preferences";
 import { getNotificationPreferences } from "@/modules/notifications/queries";
-import { notificationEvents } from "@/modules/notifications/preferences";
 const reais = (value: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
     value / 100,
@@ -101,41 +100,13 @@ export default async function Configuration({
               Os avisos usam os contatos do serviço. A disponibilidade de cada
               canal depende da configuração de envio.
             </p>
-            {notifications.context.canClaim && (
-              <p className="notice">
-                Ao salvar, este perfil passa a controlar os avisos enviados
-                pelos contatos do serviço.
-              </p>
-            )}
-            {!notifications.context.isRecipient &&
-              !notifications.context.canClaim && (
-                <p role="status" className="notice">
-                  É preciso confirmar o responsável pelos avisos antes de
-                  configurar os canais.
-                </p>
-              )}
-            <ul className="notification-events">
-              {Object.entries(notificationEvents).map(([event, label]) => (
-                <li key={event}>
-                  <h3>{label}</h3>
-                  <div className="notification-channels">
-                    {notifications.preferences
-                      .filter((pref) => pref.event === event)
-                      .map((preference) => (
-                        <NotificationPreferenceForm
-                          key={preference.channel}
-                          preference={preference}
-                          requestId={randomUUID()}
-                          canEdit={
-                            notifications.context.isRecipient ||
-                            notifications.context.canClaim
-                          }
-                        />
-                      ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <NotificationPreferences
+              context={notifications.context}
+              preferences={notifications.preferences.map((preference) => ({
+                ...preference,
+                requestId: randomUUID(),
+              }))}
+            />
           </div>
         </section>
       )}
