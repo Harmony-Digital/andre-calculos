@@ -1,40 +1,107 @@
-import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Page,
+  type BrowserContext,
+} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { notificationFixture } from "./notification-helper";
 import { createMessageProcess, removeMessageProcess } from "./messages-helper";
 import { loginAs } from "./auth-helper";
+import { logoutAndConfirm } from "./logout-helper";
 import { independentCleanup } from "../../src/lib/testing/independent-cleanup";
 import { preferenceDiagnostic } from "./preference-diagnostic-helper";
+
+type PreferenceState = {
+  fixture: Awaited<ReturnType<typeof notificationFixture>>;
+  diagnostic: ReturnType<typeof preferenceDiagnostic>;
+  context?: BrowserContext;
+  temporaryProcess?: string;
+  sessionClient?: SupabaseClient;
+};
+
+// O Playwright aguarda a desmontagem da fixture mesmo se o corpo do teste expirar.
+// Reservar antes das alterações e só liberar após restaurar as preferências.
+const test = base.extend<{ state: PreferenceState }>({
+  state: async ({ page }, runScenario, info) => {
+    const fixture = await notificationFixture();
+    const diagnostic = preferenceDiagnostic();
+    const state: PreferenceState = { fixture, diagnostic };
+    try {
+      await runScenario(state);
+    } finally {
+      await independentCleanup(
+        [
+          { name: "routes", run: () => page.unrouteAll({ behavior: "wait" }) },
+          {
+            name: "context",
+            run: async () => {
+              await state.context?.close();
+            },
+          },
+          {
+            name: "session",
+            run: async () => {
+              const result = await state.sessionClient?.auth.signOut({
+                scope: "local",
+              });
+              if (result?.error)
+                throw new Error("Sessão fictícia não encerrada.");
+            },
+          },
+          {
+            name: "process",
+            run: async () => {
+              if (state.temporaryProcess)
+                await removeMessageProcess(state.temporaryProcess);
+            },
+          },
+          { name: "fixture", run: () => fixture.cleanup() },
+        ].map((step) => ({
+          name: step.name,
+          run: () => diagnostic.cleanup(step.name, step.run),
+        })),
+        info.status !== "passed",
+        (failed) => {
+          console.info(
+            JSON.stringify({
+              diagnostic: "notification_preference_cleanup",
+              failed,
+            }),
+          );
+        },
+      );
+    }
+  },
+});
+
 test.setTimeout(90000);
 test("preferências por canal preservam escolha, recusam edição antiga e controlam novos avisos", async ({
   page,
   browser,
+  state,
 }, info) => {
-  const fixture = await notificationFixture();
-  const diagnostic = preferenceDiagnostic();
-  let primaryFailed = false;
-  let context: BrowserContext | undefined,
-    temporaryProcess: string | undefined,
-    sessionClient: SupabaseClient | undefined;
+  const { fixture, diagnostic } = state;
   try {
     diagnostic.stage("create-process-and-context");
     const fixtureProcess = await createMessageProcess();
-    temporaryProcess = fixtureProcess.id;
-    context = await browser.newContext({
+    state.temporaryProcess = fixtureProcess.id;
+    const context = await browser.newContext({
       baseURL: "http://127.0.0.1:3000",
       viewport: page.viewportSize()!,
       locale: "pt-BR",
       timezoneId: "America/Sao_Paulo",
     });
+    state.context = context;
     const other = await context.newPage();
     const client = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       { auth: { autoRefreshToken: false, persistSession: false } },
     );
-    sessionClient = client;
+    state.sessionClient = client;
     const form = (p: Page, channel: "E-mail" | "WhatsApp") =>
       p.getByRole("form", {
         name: `${channel} para Nova mensagem`,
@@ -261,9 +328,11 @@ test("preferências por canal preservam escolha, recusam edição antiga e contr
       .locator("#avisos")
       .screenshot({ path: info.outputPath("preferencias-avisos.png") });
     await page.setViewportSize(originalViewport);
-    diagnostic.stage("admin-and-client-access-denied");
-    await other.getByRole("button", { name: "Sair", exact: true }).click();
+    diagnostic.stage("logout-before-admin");
+    await logoutAndConfirm(other, other.context());
+    diagnostic.stage("login-as-admin");
     await loginAs(other, "admin");
+    diagnostic.stage("check-admin-access");
     await other.goto("/painel/configuracoes");
     await expect(
       other.getByRole("heading", {
@@ -271,12 +340,14 @@ test("preferências por canal preservam escolha, recusam edição antiga e contr
         exact: true,
       }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Sair", exact: true }).click();
+    diagnostic.stage("logout-before-client");
+    await logoutAndConfirm(page, page.context());
+    diagnostic.stage("login-as-client");
     await loginAs(page, "client");
+    diagnostic.stage("check-client-access");
     await page.goto("/painel/configuracoes");
     await expect(page).toHaveURL(/\/acesso-negado$/);
   } catch (error) {
-    primaryFailed = true;
     try {
       await diagnostic.capture(fixture, info);
     } catch {
@@ -288,46 +359,5 @@ test("preferências por canal preservam escolha, recusam edição antiga e contr
       );
     }
     throw error;
-  } finally {
-    await independentCleanup(
-      [
-        { name: "routes", run: () => page.unrouteAll({ behavior: "wait" }) },
-        {
-          name: "context",
-          run: async () => {
-            await context?.close();
-          },
-        },
-        {
-          name: "session",
-          run: async () => {
-            const result = await sessionClient?.auth.signOut({
-              scope: "local",
-            });
-            if (result?.error)
-              throw new Error("Sessão fictícia não encerrada.");
-          },
-        },
-        {
-          name: "process",
-          run: async () => {
-            if (temporaryProcess) await removeMessageProcess(temporaryProcess);
-          },
-        },
-        { name: "fixture", run: () => fixture.cleanup() },
-      ].map((step) => ({
-        name: step.name,
-        run: () => diagnostic.cleanup(step.name, step.run),
-      })),
-      primaryFailed,
-      (failed) => {
-        console.info(
-          JSON.stringify({
-            diagnostic: "notification_preference_cleanup",
-            failed,
-          }),
-        );
-      },
-    );
   }
 });
