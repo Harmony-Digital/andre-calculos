@@ -14,7 +14,14 @@ O André é contador com CRC e faz cálculos judiciais, principalmente trabalhis
 
 Numa segunda fase, a IA lê o processo e prepara o trabalho para o André só validar e assinar. A construção é da Harmony Digital Hub (Fábio).
 
-**Status atual:** sempre no `plan.md`, seção "Onde estamos". Não registre status em nenhum outro arquivo.
+### Retomada da primeira avaliação
+
+Em 15/12/2026, a primeira rodada solicitada pelo André foi publicada para demonstração com dados fictícios. O guia e os vídeos foram preparados para o Fábio. **A próxima decisão do produto depende da devolutiva do André.** A execução 91 da `main` deixou uma pendência técnica em preferências de notificações (M2.35i). O [estado atual](plan.md#onde-estamos) prevalece sobre este resumo datado.
+
+- Comece pelo [checklist da avaliação](plan.md#primeira-avaliação-do-protótipo), pela [pendência do CI](plan.md#qualidade-e-publicação) e pela [ordem de execução](plan.md#ordem-de-execução-m1-m2-e-preparo-local-do-m3). Consulte o histórico de outubro apenas para recuperar evidências.
+- Para apresentar, siga o [roteiro dos dois perfis](docs/validacao/primeira-avaliacao.md). Na [entrada do portal](https://project-rucji.vercel.app/entrar), use **Sair** para trocar de perfil. Qualquer visitante pode entrar como André e ver as páginas desse perfil. Use somente exemplos fictícios.
+- A [operação da demonstração](docs/validacao/operacao.md) separa a base local da hospedada. Retomar uma sessão não exige nova instalação, recuperação de senhas, carga de exemplos, publicação ou repetição da suíte completa.
+- Mantenha o checklist, as evidências e as pendências em `plan.md`. Atualize os resumos de retomada em conjunto quando a etapa mudar. Os documentos de entrada do projeto são `AGENTS.md`, `CLAUDE.md` e `plan.md`.
 
 ## 2. Ordem de leitura
 
@@ -29,7 +36,7 @@ Numa segunda fase, a IA lê o processo e prepara o trabalho para o André só va
    - `../Sistema de Gestão da Harmony Digital/AGENTS.md`, Parte B;
    - `../Sistema de Gestão da Harmony Digital/docs/plan-md.md`.
 
-Quando a tarefa do M1 mover a transcrição e a pesquisa para `docs/`, atualize os caminhos acima.
+As fontes da primeira avaliação, a transcrição, a análise e os materiais de apresentação permanecem locais. Consulte o [inventário privado](plan.md#materiais-da-primeira-avaliação) antes de gerar outra cópia. Nunca os adicione ao repositório público.
 
 ## 3. Princípios inegociáveis
 
@@ -63,7 +70,7 @@ Este protocolo é o que permite parar no meio e retomar depois, em outra sessão
 
 1. Ler a §2 e abrir o `plan.md`. Escolher a tarefa pela "Ordem de execução": a primeira `[ ]` sem dependência aberta, que não seja de responsabilidade do Fábio ou do André nem esteja travada por insumo pendente. Se todas estiverem travadas, dizer ao Fábio exatamente o que falta e parar.
 2. Rodar `git status`. Se houver mudança sem commit de uma sessão anterior, entender o que é antes de continuar; não descartar.
-3. Conferir a branch: `main` só recebe merge; o trabalho vai em `feat/…`, `fix/…` ou `docs/…`.
+3. Conferir a branch e o último commit. A `main` só recebe merge. O trabalho usa `codex/…`, `feat/…`, `fix/…` ou `docs/…`. Antes de trocar de branch, confira se há registros locais de continuidade ainda ausentes da `main`.
 4. Conferir [as contas e os acessos do projeto](#7-contas-acessos-e-preflight). Se o resultado de início de sessão não estiver no contexto, executar `bash scripts/preflight.sh`. Resolver qualquer "PROBLEMA" antes de escrever fora do computador. Validar também cada MCP na primeira utilização da sessão (§7).
 5. Com o Hub conectado (§10): sincronizar com pull e iniciar a tarefa.
 6. Dizer em uma linha o que será feito.
@@ -153,6 +160,7 @@ O Fábio atende muitos clientes neste mesmo computador. O GitHub CLI tem várias
 | Supabase Cloud | MCP `andre-calculos-supabase`, restrito ao [projeto qtofwbxujshroaafxowr](https://supabase.com/dashboard/project/qtofwbxujshroaafxowr) | Primeira chamada `get_project_url` deve retornar `https://qtofwbxujshroaafxowr.supabase.co`. Antes de uma migração, conferir também `list_migrations`. | Só este MCP. Os MCPs `supabase`, `harmony-supabase` e `supabase-leonardo` são de outras contas e estão bloqueados. DDL só por migration |
 | Vercel | MCP `andre-calculos-vercel`. Equipe `Projeto Andre` (`projeto-andre1`, `team_4fdLDCsB0ROvP5ph50aFNvxm`). Projeto [andre-calculos](https://vercel.com/projeto-andre1/andre-calculos) (`prj_tdmzmC6utVU2fHPz0iVhroMD8NtI`). [Entrada do portal](https://project-rucji.vercel.app/entrar). | `list_teams` deve mostrar só essa equipe. Em `get_project`, confirmar `id` e `accountId`. Antes de publicar, confirmar também `project-rucji.vercel.app` em `list_project_domains`. | Priorizar o MCP exclusivo. No consentimento, selecionar apenas esse projeto. O MCP da Vercel do claude.ai é de outra conta e está bloqueado. Produção só pela `main`. Variáveis de produção, só o Fábio altera |
 | 1Password | conta de serviço `sa-andre-calculos-agente`, cofre `proj-andre-calculos` | o preflight confere que a conta de serviço enxerga só esse cofre | Se o `op` pedir Touch ID, é a conta pessoal do Fábio: parar |
+| ElevenLabs | MCP `andre-calculos-elevenlabs` no Codex, endereço `https://api.elevenlabs.io/v1/mcp` | Conferir o destino e consultar as vozes sem gerar áudio. A autorização original foi feita pelo Fábio para o vídeo da avaliação. | Usar somente para mídia solicitada. Reutilizar os arquivos já entregues. Uma nova geração consome créditos. Não enviar documentos, gravações de reunião ou dados de processos ao serviço. |
 | DNS e domínio | Registro.br, no nome do cliente (D3) | — | Nenhuma escrita sem ordem do Fábio. O MCP da Hostinger está bloqueado aqui |
 | Pagamento, WhatsApp e e-mail reais | contas do cliente | — | Só sandbox e destinatários de teste até o GATE do marco. Mensagem a pessoa real exige aprovação |
 
@@ -266,7 +274,10 @@ O projeto é gerido no Hub (`https://hub.harmonydigital.com.br`). O `plan.md` se
 | `docs/transcricao-reuniao-2026-10-10.md` | reunião de descoberta (2026-10-10), sigilosa e somente local; nunca adicionar ao Git |
 | `docs/pesquisa/reports/Concorrentes cálculos judiciais advogados.md` | pesquisa de concorrentes e recomendações |
 | `docs/pesquisa/research_notes/` | notas das pesquisas |
-| `app/.env.tpl` (a criar no M1) | referências `op://` para os segredos do cofre, sem valores |
+| `app/.env.tpl` | referências `op://` para os segredos do cofre, sem valores |
+| `docs/validacao/primeira-avaliacao.md` | roteiro do advogado e do André, exemplos e diferenças entre os ambientes |
+| `docs/validacao/operacao.md` | destinos da demonstração, limites de acesso e operação da versão hospedada |
+| `Ajustes Andre 01/` e `.data/ajustes-andre-01/` | insumos, apresentações e evidências privadas, ignorados pelo Git. Em outro computador, podem estar ausentes |
 | `scripts/configurar-1password.sh` | cria o cofre e a conta de serviço do agente e testa o acesso. Roda com a conta do Fábio (Touch ID); o agente não roda sem pedido dele |
 | `scripts/preflight.sh` | conferência de contas no início de toda sessão (hook) ou à mão |
 | `scripts/contas-esperadas.example` | modelo versionado com os identificadores públicos esperados pelo preflight |
