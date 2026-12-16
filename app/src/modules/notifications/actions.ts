@@ -1,6 +1,5 @@
 "use server";
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authorize } from "@/modules/auth/session";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -77,7 +76,8 @@ export async function saveNotificationPreference(
       message:
         "Esta tentativa já foi registrada e a preferência mudou depois. Recarregue para conferir antes de salvar.",
     };
-  revalidatePath("/painel/configuracoes");
+  // O recibo confirmado atualiza só o formulário enviado. Revalidar a página
+  // inteira faria a confirmação aguardar também as consultas de preços e serviço.
   return {
     success: true,
     message: "Preferência salva.",

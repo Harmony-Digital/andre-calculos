@@ -12,11 +12,61 @@ import {
 const subscribeReady = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
-export function NotificationPreferenceForm({
+export function NotificationPreferences({
+  context,
+  preferences,
+}: {
+  context: { isRecipient: boolean; canClaim: boolean };
+  preferences: (NotificationPreference & { requestId: string })[];
+}) {
+  const [claimed, setClaimed] = useState(false);
+  return (
+    <>
+      {context.canClaim && !claimed && (
+        <p className="notice">
+          Ao salvar, este perfil passa a controlar os avisos enviados pelos
+          contatos do serviço.
+        </p>
+      )}
+      {!context.isRecipient && !context.canClaim && (
+        <p role="status" className="notice">
+          É preciso confirmar o responsável pelos avisos antes de configurar os
+          canais.
+        </p>
+      )}
+      <ul className="notification-events">
+        {Object.entries(notificationEvents).map(([event, label]) => (
+          <li key={event}>
+            <h3>{label}</h3>
+            <div className="notification-channels">
+              {preferences
+                .filter((pref) => pref.event === event)
+                .map((preference) => (
+                  <NotificationPreferenceForm
+                    key={preference.channel}
+                    preference={preference}
+                    requestId={preference.requestId}
+                    onSaved={
+                      context.canClaim ? () => setClaimed(true) : undefined
+                    }
+                    canEdit={context.isRecipient || context.canClaim}
+                  />
+                ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function NotificationPreferenceForm({
+  onSaved,
   preference,
   requestId,
   canEdit,
 }: {
+  onSaved?: () => void;
   preference: NotificationPreference;
   requestId: string;
   canEdit: boolean;
@@ -29,7 +79,9 @@ export function NotificationPreferenceForm({
   const [state, action, pending] = useActionState<PreferenceState, FormData>(
     async (previous, form) => {
       try {
-        return await saveNotificationPreference(previous, form);
+        const receipt = await saveNotificationPreference(previous, form);
+        if (receipt.success) onSaved?.();
+        return receipt;
       } catch {
         return {
           ...previous,

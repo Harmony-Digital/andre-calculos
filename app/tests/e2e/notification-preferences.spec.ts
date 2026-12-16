@@ -7,7 +7,10 @@ import {
 import AxeBuilder from "@axe-core/playwright";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
-import { notificationFixture } from "./notification-helper";
+import {
+  notificationFixture,
+  setFixtureNotificationRecipient,
+} from "./notification-helper";
 import { createMessageProcess, removeMessageProcess } from "./messages-helper";
 import { loginAs } from "./auth-helper";
 import { logoutAndConfirm } from "./logout-helper";
@@ -154,6 +157,8 @@ test("preferências por canal preservam escolha, recusam edição antiga e contr
         })
       ).error,
     ).toBeNull();
+    // O primeiro salvamento precisa confirmar o vínculo sem recarregar a página.
+    setFixtureNotificationRecipient(null);
     await loginAs(page, "calculator");
     await page.goto("/painel/configuracoes#avisos");
     await loginAs(other, "calculator");
@@ -163,6 +168,14 @@ test("preferências por canal preservam escolha, recusam edição antiga e contr
       name: "E-mail para Situação financeira atualizada",
       exact: true,
     });
+    const claimNotice = page.getByText(
+      "Ao salvar, este perfil passa a controlar",
+      {
+        exact: false,
+      },
+    );
+    await expect(claimNotice).toBeVisible();
+    await expect(financial.getByRole("combobox")).toBeEnabled();
     await financial.getByRole("combobox").selectOption("no");
     diagnostic.stage("save-financial-email-no");
     const financialRequest = fixture.remember(
@@ -175,9 +188,11 @@ test("preferências por canal preservam escolha, recusam edição antiga e contr
     await expect(financial.getByRole("status")).toHaveText(
       "Preferência salva.",
     );
+    await expect(claimNotice).toHaveCount(0);
     diagnostic.stage("reload-financial-preference");
     await page.reload();
     await expect(financial.getByRole("combobox")).toHaveValue("no");
+    await expect(claimNotice).toHaveCount(0);
     await expect(form(page, "E-mail").getByRole("combobox")).toHaveValue("yes");
     await expect(form(page, "WhatsApp").getByRole("combobox")).toHaveValue(
       "no",
