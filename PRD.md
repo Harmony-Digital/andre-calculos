@@ -474,19 +474,19 @@ O produto vai ser entregue ao André. Por isso a infraestrutura fica em contas c
 
 | Camada | Ferramenta | Status | Observação |
 |---|---|---|---|
-| Banco | Supabase Cloud do cliente, projeto `qtofwbxujshroaafxowr` (PostgreSQL) | decidido (D1) | São Paulo (`sa-east-1`) confirmada em 15/12/2026 pelo atributo de região de PostgreSQL, Auth e Storage. Pro previsto para uso comercial. Plano contratado a confirmar em M1.05. |
+| Banco | Supabase Cloud do cliente, projeto `qtofwbxujshroaafxowr` (PostgreSQL) | decidido (D1) | Free confirmado por Fábio em 15/12/2026. Registros do PostgreSQL, Auth e Storage confirmam São Paulo (`sa-east-1`). Pro é uma previsão para a fase comercial. |
 | Autenticação | Supabase Auth (e-mail e senha, link de acesso) | padrão | a chave pública só serve ao login |
-| Arquivos | Supabase Storage com buckets privados e envio retomável (TUS) | implementado localmente | Em 15/12, `processos` permite até 500.000.000 bytes por objeto e `andre-validacao-dezembro` até 3.000.000. Conferir o teto global e a retomada hospedada antes do aceite do M1. |
+| Arquivos | Supabase Storage com buckets privados e envio retomável (TUS) | implementado localmente | `processos` configurado com 500.000.000 bytes por objeto. Prevalece o [teto global de 50 MB do Free](https://supabase.com/docs/guides/storage/uploads/file-limits). A demonstração tem teto próprio menor, de 3.000.000 bytes. |
 | Acesso ao banco | só no servidor, pelo pooler do Supabase (Supavisor), com papel da aplicação sem BYPASSRLS | padrão (Hub) | validar no M1; alternativa: `supabase-js` no servidor com a sessão do usuário (RLS aplicada) |
 | Migrations | SQL versionado em `supabase/migrations/`, aplicado pelo MCP `andre-calculos-supabase` ou pela Supabase CLI | padrão | depois de cada uma, rodar os advisors |
-| Backups | Backup diário do banco no Supabase e cópia independente dos objetos do Storage (M3.22) | recomendado | Confirmar a última execução no painel conforme o [manual de recuperação](docs/operacao.md). |
+| Backups | Backup diário do banco e cópia independente dos objetos do Storage (M3.22) | requisito de operação | O [plano Free](https://supabase.com/docs/guides/platform/backups) exige estratégia própria de exportação. Aprovar destino e método conforme o [manual de recuperação](docs/operacao.md). |
 | Desenvolvimento local | Supabase CLI (Docker) com dados fictícios | recomendado | alternativa: o padrão do Hub (PGlite e login de teste) se não houver Docker |
 
 ### 11.3 Infraestrutura e entrega
 
 | Item | Ferramenta | Status |
 |---|---|---|
-| Hospedagem | Vercel do cliente, funções em São Paulo (`gru1`) e Pro previsto para a operação comercial | Região confirmada em 15/12/2026. O MCP indicou a necessidade de upgrade para lançamentos graduais. Confirmar o plano contratado em M1.05. |
+| Hospedagem | Vercel do cliente em São Paulo (`gru1`), Hobby confirmado por Fábio em 15/12/2026 | [Uso pessoal ou não comercial](https://vercel.com/legal/terms). Cada cron aceita [no máximo uma execução diária](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing). O uso comercial e o cron de cinco minutos precisam de solução compatível. |
 | Repositório | GitHub público `Harmony-Digital/andre-calculos`, ID `1414349093`, com `main` protegida | decidido (D15) |
 | CI/CD | GitHub Actions valida qualidade e e2e. Produção pela `main` e prévia por PR quando o vínculo Git da Vercel estiver confirmado. A publicação autorizada por pacote inclui a revisão da fonte em `/api/health`. | alvo de M1.50 |
 | Domínio e DNS | Registro.br, no CPF do André ou CNPJ da nova empresa; DNS no próprio Registro.br (ou Cloudflare, na conta do cliente) | decisão D3 |
@@ -497,7 +497,7 @@ O produto vai ser entregue ao André. Por isso a infraestrutura fica em contas c
 
 | Integração | Ferramenta | Marco | Status | Observação |
 |---|---|---|---|---|
-| E-mail transacional | Resend, conta do cliente | M2 | decidido | verificar o domínio (depende de D3); plano grátis no começo |
+| E-mail transacional | Resend, conta do cliente | M2 | Free informado em 15/12/2026 | Conferir chave de desenvolvimento, remetente, domínio (D3) e [cotas do plano](https://resend.com/docs/knowledge-base/account-quotas-and-limits) antes do envio autorizado. |
 | Alertas por WhatsApp ao André | API oficial do WhatsApp (WhatsApp Cloud API) na conta Meta Business do cliente, com número dedicado | M2 | decisão D7 | mensagens de utilidade com modelo aprovado. Alternativa mais rápida: Z-API (não oficial) na conta do cliente. A Evolution API da VPS da Harmony não é do cliente |
 | WhatsApp para advogados | a mesma conta oficial | M3 | decisão D7 | consentimento do advogado |
 | Pagamentos | Asaas API v3 (sandbox, depois produção): Pix, boleto, cartão, link de pagamento e webhooks | M3 | decisão D9 | no MVP o sinal é manual |
@@ -579,6 +579,8 @@ Em cada cofre há um item por serviço, com campos no nome da variável. O repos
 O token da conta de serviço (`OP_SERVICE_ACCOUNT_TOKEN`) não é variável do app e nunca vai para arquivo. As regras de uso para os agentes estão no `AGENTS.md` §7.1.
 
 ### 11.8 Custos mensais (estimativa, pagos pelo cliente)
+
+A previsão abaixo se refere à operação futura. Fábio informou que Supabase, Vercel e Resend usam planos gratuitos. Confirmar preços antes de qualquer contratação.
 
 | Item | Custo |
 |---|---|

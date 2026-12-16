@@ -8,7 +8,7 @@
 
 1. Leia o [fechamento do M1](plan.md#fechamento-do-m1), os [insumos pendentes](plan.md#insumos-pendentes) e a [ordem de execução](plan.md#ordem-de-execução-m1-m2-e-preparo-local-do-m3). A branch de retomada é `codex/fechamento-m1`, criada após o registro `3bfaeb5`. Documente cada módulo antes de passar ao seguinte. O GATE é de Fábio.
 2. Para demonstrar, use o [roteiro](docs/validacao/primeira-avaliacao.md) e os [materiais já gerados](plan.md#materiais-da-primeira-avaliação). Os dois perfis são públicos e compartilhados, sem senha. Use apenas dados fictícios. André acessa **Como funciona** e **Planejamento** pelo perfil de calculista.
-3. O M1 depende do CI. A [correção do ensaio de preferências](plan.md#m235i-preferências-no-computador-após-o-pr-72) passou localmente e precisa de verificação remota. O incidente anterior do PDF foi tratado no PR 72. Preserve os limites e a limpeza do teste. Não repita a publicação ou as migrações por simples retomada.
+3. O M1 depende do CI. A [correção do ensaio de preferências](plan.md#m235i-preferências-no-computador-após-o-pr-72) está no [PR 73](plan.md#validação-do-pr-73). Confira a revisão testada e o [roteiro de acessos](docs/fechamento-m1.md) antes de retomar. O incidente anterior do PDF foi tratado no PR 72. Preserve os limites e a limpeza do teste. Não repita a publicação ou as migrações por simples retomada.
 4. O Hub é o gestor de tarefas interno da Harmony. Use o plano local até receber os códigos de importação e conferir `hub_whoami`. Os MCPs de produção e as proteções de acesso estão no [guia de contas](AGENTS.md#7-contas-acessos-e-preflight).
 
 ## Notas específicas do Claude Code
